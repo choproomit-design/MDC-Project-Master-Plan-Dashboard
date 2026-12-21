@@ -642,7 +642,7 @@
       $("rows").innerHTML = list.map(x => `<tr><td>${x.TaskID || "—"}</td><td>${x["ระบบ/โครงการ"] || "—"}</td><td class="task">${x["ขั้นตอนการทำงาน"] || "—"}</td><td>${x["ผู้รับผิดชอบ"] || "—"}</td><td>${fmt(x["วันที่เริ่ม"])}</td><td>${fmt(x["วันที่สิ้นสุด"])}</td><td><span class="pill">${x["สถานะ"] || "ยังไม่ระบุ"}</span></td><td class="note">${x["หมายเหตุ"] || "—"}</td></tr>`).join("");
       const dayMs = 86400000;
       const toUtcDay = value => {
-        const match = clean(value).match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+        const match = clean(value).match(/^(\d{4})-(\d{2})-(\d{2})$/);
         if (!match) return NaN;
         const stamp = Date.UTC(+match[1], +match[2] - 1, +match[3]);
         const check = new Date(stamp);
