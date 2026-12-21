@@ -283,6 +283,71 @@
       overflow: auto
     }
 
+    .timeline-tools {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap
+    }
+
+    .zoom-switch {
+      display: inline-flex;
+      gap: 3px;
+      padding: 3px;
+      border: 1px solid #dfe7f2;
+      background: #f5f8fd;
+      border-radius: 10px
+    }
+
+    .zoom-btn {
+      padding: 6px 12px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: #536783;
+      font-size: 12px;
+      font-weight: 500
+    }
+
+    .zoom-btn.active {
+      background: #2456a6;
+      color: #fff;
+      box-shadow: 0 2px 6px #2456a622
+    }
+
+    .zoom-btn:hover { transform: none; box-shadow: none }
+
+    .axis {
+      display: grid;
+      text-align: center;
+      gap: 0;
+      min-width: 0
+    }
+
+    .axis span {
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      border-left: 1px solid #e4eaf4;
+      padding: 4px 1px;
+      font-size: 10px;
+      color: #718096
+    }
+
+    .track.zoom-year {
+      background: repeating-linear-gradient(to right, #f4f7fc 0, #f4f7fc calc(50% - 1px), #e1e8f3 calc(50% - 1px), #e1e8f3 50%)
+    }
+
+    .track.zoom-month {
+      background: repeating-linear-gradient(to right, #f4f7fc 0, #f4f7fc calc(4.1667% - 1px), #e1e8f3 calc(4.1667% - 1px), #e1e8f3 4.1667%)
+    }
+
+    .track.zoom-week {
+      background: repeating-linear-gradient(to right, #f4f7fc 0, #f4f7fc calc(3.8462% - 1px), #e1e8f3 calc(3.8462% - 1px), #e1e8f3 3.8462%)
+    }
+
     .gantt {
       min-width: 950px
     }
@@ -450,9 +515,16 @@
             <h2>Project Timeline</h2>
             <div class="sub">แสดงช่วงเวลาของแต่ละงานตามวันที่เริ่มและวันที่สิ้นสุด</div>
           </div>
-          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span class="sub" id="rangeLabel">ปี
-              2026–2027</span><span class="pill" id="syncStatus">ข้อมูลตัวอย่างในเว็บ</span><button class="primary"
-              id="refreshBtn" type="button" style="padding:7px 12px;font-size:12px">รีเฟรชข้อมูล</button></div>
+          <div class="timeline-tools">
+            <div class="zoom-switch" role="group" aria-label="Timeline zoom">
+              <button type="button" class="zoom-btn" data-view="year">Year</button>
+              <button type="button" class="zoom-btn active" data-view="month">Month</button>
+              <button type="button" class="zoom-btn" data-view="week">Week</button>
+            </div>
+            <span class="sub" id="rangeLabel">2026–2027</span>
+            <span class="pill" id="syncStatus">ข้อมูลตัวอย่างในเว็บ</span>
+            <button class="primary" id="refreshBtn" type="button" style="padding:7px 12px;font-size:12px">รีเฟรชข้อมูล</button>
+          </div>
         </div>
         <div class="timeline" id="gantt"></div>
       </section>
@@ -481,6 +553,7 @@
       <footer>Master Plan Dashboard · ข้อมูลจาก Spreadsheet ต้นฉบับ</footer>
   </main>
   <script>
+    let timelineView = "month";
     let data = [{ "TaskID": "MP-001", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "Confirm Project Plan (ยืนยันโปรเจ็ค)", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV , IT, MDC-Staff", "วันที่เริ่ม": "2026-08-06", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": null, "อัปเดตล่าสุด": null }, { "TaskID": "MP-002", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "รวบรวมและสรุปความต้องการของผู้ใช้งาน", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV , IT, MDC-Staff", "วันที่เริ่ม": "2026-08-07", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": null, "อัปเดตล่าสุด": null }, { "TaskID": "MP-003", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "Registration", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV , MDC-Staff", "วันที่เริ่ม": "2026-08-17", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": null, "อัปเดตล่าสุด": null }, { "TaskID": "MP-004", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "Registration ALL Clinic", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV, MDC-Staff", "วันที่เริ่ม": "2026-10-08", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": null, "อัปเดตล่าสุด": null }, { "TaskID": "MP-005", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "ระบบงานตารางออกตรวจแพทย์และระบบนัดหมาย", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV, CALL Center, IT, MDC-Staff", "วันที่เริ่ม": "2026-10-01", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": "ปรับโครงสร้างตารางออกตรวจแพทย์", "อัปเดตล่าสุด": null }, { "TaskID": "MP-006", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "Kiosk Registration", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV , IT, MDC-Staff", "วันที่เริ่ม": "2026-11-30", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": "เริ่มใช้ 1 ตู้ในวันที่ 30/11/2026  แต่หยุดใช้ก่อน มีการปรับเรื่อง Hold Request เริ่มต่อ 3/12/2026", "อัปเดตล่าสุด": null }, { "TaskID": "MP-007", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "OPD Nurse (Med 1)", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV , MDC-Staff", "วันที่เริ่ม": "2026-12-02", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": "เริ่มตรวจสอบรายละเอียดการใช้งาน 1/12/2026 เพื่อเตรียมความพร้อมในการใช้ที่ MED 1", "อัปเดตล่าสุด": null }, { "TaskID": "MP-008", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "OPD Nurse Clinc อื่น ๆ", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV, MDC-Staff", "วันที่เริ่ม": null, "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": "รอ MED 1 เรียบจะขยายไปยัง Clinic อื่นๆ", "อัปเดตล่าสุด": null }, { "TaskID": "MP-009", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "Queue System", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV, IT, MDC-Staff", "วันที่เริ่ม": "2026-12-10", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": "นัดคุยสรุป Concept และ Confirm เรื่องหน้าจอการแสดงคิวรับบริการ ประมาณ วันที่ 11/12/2026 ", "อัปเดตล่าสุด": null }, { "TaskID": "MP-010", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "OPD Cashier", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV, IT, Cashier", "วันที่เริ่ม": "2027-01-01", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": "นัดตรวจสอบระบบการแสดงข้อมูล รวมถึงเงื่อนไขที่ใช้งาน ประมาณ ต้นเดือนมกราคม 2027 (วางรูปแบบการลงระบบการเงินทั้งระบบ (API:EDC) ทุกจุดบริการ เพื่อเลี่ยงปัญหาการชนกันของเอกสารใบเสร็จรับเงิน จาก SSB / DEV )", "อัปเดตล่าสุด": null }, { "TaskID": "MP-011", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "Pharmacy Room", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV. IT, Pharmacist", "วันที่เริ่ม": "2026-12-01", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": "วางแผนนัดทีมเภสัชกร ตรวจสอบข้อมูล รวมทั้งการกำหนดข้อมูลเพิ่มเติมในระบบ DEV  ประมาณกลางเดือน ธันวาคม 2027", "อัปเดตล่าสุด": null }, { "TaskID": "MP-012", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "OPD Doctor Room", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV, IT, MDC-Staff", "วันที่เริ่ม": "2027-01-01", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": "วางแผนนัดคุยสรุป Medical Records และ ตรวจสอบระบบการใช้งาน ประมาณ กลางเดือน มกราคม 2027", "อัปเดตล่าสุด": null }, { "TaskID": "MP-013", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "Lab", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV, IT, LAB, Roche", "วันที่เริ่ม": "2027-02-01", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": "วางแผนช่วงเดือน กุมภาพันธ์ 2027", "อัปเดตล่าสุด": null }, { "TaskID": "MP-014", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "X-Ray", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV, IT, X-ray, PACs", "วันที่เริ่ม": "2027-02-01", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": "วางแผนช่วงเดือน กุมภาพันธ์ 2027", "อัปเดตล่าสุด": null }, { "TaskID": "MP-015", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "กายภาพ", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV, IT, MDC-Staff", "วันที่เริ่ม": "2027-03-01", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": "วางแผนช่วงเดือน มีนาคม 2027", "อัปเดตล่าสุด": null }, { "TaskID": "MP-016", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "ทันตกรรม", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV, IT, MDC-Staff", "วันที่เริ่ม": "2027-03-01", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": "วางแผนช่วงเดือน มีนาคม 2027", "อัปเดตล่าสุด": null }, { "TaskID": "MP-017", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "ตรวจสุขภาพ", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV, IT, MDC-Staff", "วันที่เริ่ม": "2027-04-01", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": "วางแผนช่วงเดือน เมษายน 2027", "อัปเดตล่าสุด": null }];
     const $ = id => document.getElementById(id);
     function updateSyncIndicator(message, state) {
@@ -583,11 +656,27 @@
       const start = Date.UTC(yearStart, 0, 1);
       const endExclusive = Date.UTC(yearEnd + 1, 0, 1);
       const spanDays = (endExclusive - start) / dayMs;
-      let months = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
-      let monthHeads = []; for (let y = yearStart; y <= yearEnd; y++) months.forEach(m => monthHeads.push(m + " " + y));
+      const months = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+      let axisItems = [];
+      if (timelineView === "year") {
+        for (let y = yearStart; y <= yearEnd; y++) axisItems.push({ start: Date.UTC(y, 0, 1), end: Date.UTC(y + 1, 0, 1), label: y });
+      } else if (timelineView === "week") {
+        const totalWeeks = Math.ceil(spanDays / 7);
+        for (let i = 0; i < totalWeeks; i++) {
+          const itemStart = start + i * 7 * dayMs;
+          const itemEnd = Math.min(endExclusive, itemStart + 7 * dayMs);
+          axisItems.push({ start: itemStart, end: itemEnd, label: "W" + (i + 1) });
+        }
+      } else {
+        for (let y = yearStart; y <= yearEnd; y++) months.forEach((m, i) => axisItems.push({ start: Date.UTC(y, i, 1), end: Date.UTC(y, i + 1, 1), label: m + " " + y }));
+      }
       $("rangeLabel").textContent = `${yearStart}–${yearEnd}`;
-      $("gantt").innerHTML = `<div class="gantt"><div class="gantt-head"><div>ขั้นตอนการทำงาน</div><div class="months" style="grid-template-columns:repeat(${monthHeads.length},1fr)">${monthHeads.map(m => `<span>${m}</span>`).join("")}</div></div>${dated.map(x => { const durationDays = Math.max(1, (x.endMs - x.startMs) / dayMs + 1); const left = ((x.startMs - start) / dayMs) / spanDays * 100; const width = durationDays / spanDays * 100; const safeLeft = Math.max(0, Math.min(left, 100)); const safeWidth = Math.max(0, Math.min(width, 100 - safeLeft)); return `<div class="gantt-row"><div class="glabel" title="${x["ขั้นตอนการทำงาน"]}">${x.TaskID} · ${x["ขั้นตอนการทำงาน"]}</div><div class="track"><div class="bar" title="${fmt(x["วันที่เริ่ม"])} – ${fmt(x["วันที่สิ้นสุด"] || x["วันที่เริ่ม"])}" style="left:${safeLeft}%;width:${safeWidth}%"></div></div></div>` }).join("")}</div>${dated.length ? "" : '<div class="empty">ไม่มีรายการที่มีวันที่เริ่ม</div>'}`;
+      document.querySelectorAll(".zoom-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.view === timelineView));
+      const axisTemplate = `repeat(${axisItems.length}, minmax(0,1fr))`;
+      const axis = axisItems.map(item => `<span title="${item.label}">${item.label}</span>`).join("");
+      $("gantt").innerHTML = `<div class="gantt"><div class="gantt-head"><div>ขั้นตอนการทำงาน</div><div class="axis" style="grid-template-columns:${axisTemplate}">${axis}</div></div>${dated.map(x => { const durationDays = Math.max(1, (x.endMs - x.startMs) / dayMs + 1); const left = ((x.startMs - start) / dayMs) / spanDays * 100; const width = durationDays / spanDays * 100; const safeLeft = Math.max(0, Math.min(left, 100)); const safeWidth = Math.max(0, Math.min(width, 100 - safeLeft)); return `<div class="gantt-row"><div class="glabel" title="${x["ขั้นตอนการทำงาน"]}">${x.TaskID} · ${x["ขั้นตอนการทำงาน"]}</div><div class="track zoom-${timelineView}"><div class="bar" title="${fmt(x["วันที่เริ่ม"])} – ${fmt(x["วันที่สิ้นสุด"] || x["วันที่เริ่ม"])}" style="left:${safeLeft}%;width:${safeWidth}%"></div></div></div>` }).join("")}</div>${dated.length ? "" : '<div class="empty">ไม่มีรายการที่มีวันที่เริ่ม</div>'}`;
     }
+    document.querySelectorAll(".zoom-btn").forEach(btn => btn.addEventListener("click", () => { timelineView = btn.dataset.view; render(); }));
     $("refreshBtn").addEventListener("click", loadSheet);
     render(); loadSheet(); setInterval(loadSheet, 5 * 60 * 1000);
   </script>
