@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MDC Project Master Plan | Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap');
+
+    :root {
+      --green: #2456a6;
+      --deep: #173b78;
+      --mint: #eaf1fc;
+      --ink: #18283d;
+      --muted: #718096;
+      --bg: #f5f7fb;
+      --line: #e4e9f2;
+      --gold: #d94b55;
+      --blue: #2456a6
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: radial-gradient(ellipse at top right, #e5f5ed 0, transparent 34%), var(--bg);
+      font-family: Kanit, sans-serif;
+      color: var(--ink)
+    }
+
+    header {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(115deg, #142f60 0%, #2456a6 62%, #4779c8 100%);
+      color: white;
+      padding: 30px clamp(20px, 4vw, 56px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px
+    }
+
+    header:after {
+      content: "";
+      position: absolute;
+      width: 360px;
+      height: 360px;
+      border: 1px solid #ffffff17;
+      border-radius: 50%;
+      right: 6%;
+      top: -210px;
+      box-shadow: 0 0 0 45px #ffffff08, 0 0 0 90px #ffffff05
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 600;
+      letter-spacing: -.4px
+    }
+
+    header p {
+      margin: 5px 0 0;
+      color: #e5edff;
+      font-size: 14px
+    }
+
+    .brand {
+      position: relative;
+      z-index: 1;
+      font-size: 12px;
+      letter-spacing: 1.3px;
+      background: #ffffff17;
+      border: 1px solid #ffffff30;
+      padding: 11px 16px;
+      border-radius: 12px;
+      backdrop-filter: blur(8px)
+    }
+
+    main {
+      max-width: 1580px;
+      margin: auto;
+      padding: 28px clamp(14px, 3vw, 42px)
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-bottom: 22px
+    }
+
+    .filters {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap
+    }
+
+    button,
+    select,
+    input {
+      font: inherit;
+      border: 1px solid #dce7e1;
+      background: #fff;
+      border-radius: 11px;
+      padding: 10px 13px;
+      color: var(--ink);
+      outline: none;
+      transition: .18s
+    }
+
+    input:focus,
+    select:focus {
+      border-color: #547fca;
+      box-shadow: 0 0 0 3px #2456a615
+    }
+
+    button {
+      cursor: pointer
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 5px 15px #143c2b12
+    }
+
+    button.primary {
+      background: var(--green);
+      color: white;
+      border-color: var(--green)
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(150px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px
+    }
+
+    .card {
+      position: relative;
+      background: #fff;
+      border: 1px solid #e4e9f2;
+      border-radius: 18px;
+      padding: 21px 23px;
+      box-shadow: 0 7px 24px #18375b08;
+      overflow: hidden
+    }
+
+    .card:after {
+      content: "";
+      position: absolute;
+      width: 78px;
+      height: 78px;
+      border-radius: 24px;
+      right: -22px;
+      bottom: -27px;
+      background: var(--mint);
+      transform: rotate(25deg)
+    }
+
+    .card small {
+      color: var(--muted);
+      font-size: 13px
+    }
+
+    .num {
+      font-size: 35px;
+      line-height: 1.25;
+      font-weight: 600;
+      margin-top: 8px;
+      color: var(--deep)
+    }
+
+    .card .accent {
+      color: var(--green)
+    }
+
+    .panel {
+      background: #fff;
+      border: 1px solid #e4e9f2;
+      border-radius: 18px;
+      margin-bottom: 23px;
+      overflow: hidden;
+      box-shadow: 0 7px 24px #18375b08
+    }
+
+    .content-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 21px 24px;
+      border-bottom: 1px solid #edf0f6
+    }
+
+    .content-head h2 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 0;
+      color: #203c69
+    }
+
+    .sub {
+      font-size: 12px;
+      color: var(--muted)
+    }
+
+    .table-wrap {
+      overflow: auto
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 900px
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 15px 16px;
+      border-bottom: 1px solid #edf0f6;
+      font-size: 13px;
+      vertical-align: top
+    }
+
+    th {
+      background: #f7f9fd;
+      color: #61736b;
+      font-weight: 500;
+      white-space: nowrap
+    }
+
+    tr:hover td {
+      background: #f9fbff
+    }
+
+    .task {
+      font-weight: 500;
+      color: #213f70
+    }
+
+    .note {
+      max-width: 360px;
+      color: #718096
+    }
+
+    .pill {
+      display: inline-block;
+      border-radius: 30px;
+      padding: 5px 11px;
+      font-size: 11px;
+      background: #eef3f1;
+      color: #65736f;
+      white-space: nowrap
+    }
+
+    .pill.done {
+      background: #e8effc;
+      color: #2456a6
+    }
+
+    .pill.progress {
+      background: #fdebed;
+      color: #b82f3c
+    }
+
+    .pill.pending {
+      background: #fff0f1;
+      color: #b82f3c
+    }
+
+    .timeline {
+      padding: 22px 24px;
+      overflow: auto
+    }
+
+    .gantt {
+      min-width: 950px
+    }
+
+    .gantt-head,
+    .gantt-row {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 16px;
+      align-items: center
+    }
+
+    .gantt-head {
+      font-size: 12px;
+      color: var(--muted);
+      padding: 8px 0 16px
+    }
+
+    .months {
+      display: grid;
+      grid-template-columns: repeat(60, 1fr);
+      text-align: center;
+      gap: 2px
+    }
+
+    .gantt-row {
+      padding: 12px 0;
+      border-top: 1px solid #f0f3f8
+    }
+
+    .glabel {
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #405a7c
+    }
+
+    .track {
+      height: 27px;
+      position: relative;
+      background: repeating-linear-gradient(to right, #f4f7fc 0, #f4f7fc calc(1.6667% - 1px), #e1e8f3 calc(1.6667% - 1px), #e1e8f3 1.6667%);
+      border-radius: 8px
+    }
+
+    .bar {
+      position: absolute;
+      top: 5px;
+      height: 17px;
+      border-radius: 7px;
+      background: linear-gradient(90deg, #2456a6, #8fb3ed);
+      min-width: 8px;
+      box-shadow: 0 2px 7px #2456a624
+    }
+
+    .empty {
+      padding: 34px;
+      text-align: center;
+      color: var(--muted)
+    }
+
+    footer {
+      text-align: center;
+      color: #87958e;
+      font-size: 12px;
+      padding: 12px 0 28px
+    }
+
+    @media(max-width:900px) {
+      header {
+        padding: 22px;
+        align-items: flex-start;
+        flex-direction: column
+      }
+
+      main {
+        padding: 16px
+      }
+
+      .cards {
+        grid-template-columns: repeat(2, minmax(130px, 1fr));
+        gap: 10px
+      }
+
+      .num {
+        font-size: 28px
+      }
+
+      .content-head {
+        padding: 17px
+      }
+
+      .timeline {
+        padding: 15px
+      }
+    }
+
+    @media(max-width:520px) {
+      .cards {
+        grid-template-columns: repeat(2, 1fr)
+      }
+
+      .card {
+        padding: 16px
+      }
+
+      .filters input,
+      .filters select {
+        width: 100%
+      }
+
+      .filters {
+        width: 100%
+      }
+    }
+
+    .months span {
+      font-size: 10px;
+      color: #71817a
+    }
+
+    .month-group {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      border-left: 1px solid #dfe9e3
+    }
+
+    .month-group span {
+      font-size: 10px;
+      text-align: center;
+      color: #819089;
+      padding: 3px 0
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div>
+      <h1>MDC Project Master Plan</h1>
+      <p>Dashboard ติดตามแผนงานและขั้นตอนการดำเนินโครงการ</p>
+    </div>
+    <div class="brand">PROJECT TIMELINE · MDC</div>
+  </header>
+  <main>
+    <div><b style="font-size:21px;font-weight:600;color:#1d417b">ภาพรวมโครงการ</b>
+      <div class="sub">ติดตามแผนงาน ระยะเวลา และความคืบหน้าของโครงการในมุมมองเดียว</div>
+      <section class="cards">
+        <div class="card"><small>รายการงานทั้งหมด</small>
+          <div class="num" id="total">0</div>
+        </div>
+        <div class="card"><small>มีวันที่เริ่มแล้ว</small>
+          <div class="num accent" id="scheduled">0</div>
+        </div>
+        <div class="card"><small>กำลังดำเนินการ</small>
+          <div class="num" id="active">0</div>
+        </div>
+        <div class="card"><small>ไม่มีวันที่กำหนดสิ้นสุด</small>
+          <div class="num" id="noend">0</div>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="content-head">
+          <div>
+            <h2>Project Timeline</h2>
+            <div class="sub">แสดงช่วงเวลาของแต่ละงานตามวันที่เริ่มและวันที่สิ้นสุด</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span class="sub" id="rangeLabel">ปี
+              2026–2027</span><span class="pill" id="syncStatus">ข้อมูลตัวอย่างในเว็บ</span><button class="primary"
+              id="refreshBtn" type="button" style="padding:7px 12px;font-size:12px">รีเฟรชข้อมูล</button></div>
+        </div>
+        <div class="timeline" id="gantt"></div>
+      </section>
+      <section class="panel">
+        <div class="content-head">
+          <h2>รายการแผนงาน</h2><span class="sub" id="countLabel"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>รหัส</th>
+                <th>ระบบ</th>
+                <th>ขั้นตอนการทำงาน</th>
+                <th>ผู้รับผิดชอบ</th>
+                <th>วันที่เริ่ม</th>
+                <th>วันที่สิ้นสุด</th>
+                <th>สถานะ</th>
+                <th>หมายเหตุ</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+      <footer>Master Plan Dashboard · ข้อมูลจาก Spreadsheet ต้นฉบับ</footer>
+  </main>
+  <script>
+    let data = [{ "TaskID": "MP-001", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "Confirm Project Plan (ยืนยันโปรเจ็ค)", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV , IT, MDC-Staff", "วันที่เริ่ม": "2026-08-06", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": null, "อัปเดตล่าสุด": null }, { "TaskID": "MP-002", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "รวบรวมและสรุปความต้องการของผู้ใช้งาน", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV , IT, MDC-Staff", "วันที่เริ่ม": "2026-08-07", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": null, "อัปเดตล่าสุด": null }, { "TaskID": "MP-003", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "Registration", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV , MDC-Staff", "วันที่เริ่ม": "2026-08-17", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": null, "อัปเดตล่าสุด": null }, { "TaskID": "MP-004", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "Registration ALL Clinic", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV, MDC-Staff", "วันที่เริ่ม": "2026-10-08", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": null, "อัปเดตล่าสุด": null }, { "TaskID": "MP-005", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "ระบบงานตารางออกตรวจแพทย์และระบบนัดหมาย", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV, CALL Center, IT, MDC-Staff", "วันที่เริ่ม": "2026-10-01", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": "ปรับโครงสร้างตารางออกตรวจแพทย์", "อัปเดตล่าสุด": null }, { "TaskID": "MP-006", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "Kiosk Registration", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV , IT, MDC-Staff", "วันที่เริ่ม": "2026-11-30", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": "เริ่มใช้ 1 ตู้ในวันที่ 30/11/2026  แต่หยุดใช้ก่อน มีการปรับเรื่อง Hold Request เริ่มต่อ 3/12/2026", "อัปเดตล่าสุด": null }, { "TaskID": "MP-007", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "OPD Nurse (Med 1)", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV , MDC-Staff", "วันที่เริ่ม": "2026-12-02", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": "เริ่มตรวจสอบรายละเอียดการใช้งาน 1/12/2026 เพื่อเตรียมความพร้อมในการใช้ที่ MED 1", "อัปเดตล่าสุด": null }, { "TaskID": "MP-008", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "OPD Nurse Clinc อื่น ๆ", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV, MDC-Staff", "วันที่เริ่ม": null, "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": "รอ MED 1 เรียบจะขยายไปยัง Clinic อื่นๆ", "อัปเดตล่าสุด": null }, { "TaskID": "MP-009", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "Queue System", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV, IT, MDC-Staff", "วันที่เริ่ม": "2026-12-10", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": "นัดคุยสรุป Concept และ Confirm เรื่องหน้าจอการแสดงคิวรับบริการ ประมาณ วันที่ 11/12/2026 ", "อัปเดตล่าสุด": null }, { "TaskID": "MP-010", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "OPD Cashier", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV, IT, Cashier", "วันที่เริ่ม": "2027-01-01", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": "นัดตรวจสอบระบบการแสดงข้อมูล รวมถึงเงื่อนไขที่ใช้งาน ประมาณ ต้นเดือนมกราคม 2027 (วางรูปแบบการลงระบบการเงินทั้งระบบ (API:EDC) ทุกจุดบริการ เพื่อเลี่ยงปัญหาการชนกันของเอกสารใบเสร็จรับเงิน จาก SSB / DEV )", "อัปเดตล่าสุด": null }, { "TaskID": "MP-011", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "Pharmacy Room", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV. IT, Pharmacist", "วันที่เริ่ม": "2026-12-01", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": "วางแผนนัดทีมเภสัชกร ตรวจสอบข้อมูล รวมทั้งการกำหนดข้อมูลเพิ่มเติมในระบบ DEV  ประมาณกลางเดือน ธันวาคม 2027", "อัปเดตล่าสุด": null }, { "TaskID": "MP-012", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "OPD Doctor Room", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV, IT, MDC-Staff", "วันที่เริ่ม": "2027-01-01", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": "วางแผนนัดคุยสรุป Medical Records และ ตรวจสอบระบบการใช้งาน ประมาณ กลางเดือน มกราคม 2027", "อัปเดตล่าสุด": null }, { "TaskID": "MP-013", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "Lab", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV, IT, LAB, Roche", "วันที่เริ่ม": "2027-02-01", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": "วางแผนช่วงเดือน กุมภาพันธ์ 2027", "อัปเดตล่าสุด": null }, { "TaskID": "MP-014", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "X-Ray", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV, IT, X-ray, PACs", "วันที่เริ่ม": "2027-02-01", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": "วางแผนช่วงเดือน กุมภาพันธ์ 2027", "อัปเดตล่าสุด": null }, { "TaskID": "MP-015", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "กายภาพ", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV, IT, MDC-Staff", "วันที่เริ่ม": "2027-03-01", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": "วางแผนช่วงเดือน มีนาคม 2027", "อัปเดตล่าสุด": null }, { "TaskID": "MP-016", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "ทันตกรรม", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV, IT, MDC-Staff", "วันที่เริ่ม": "2027-03-01", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": "วางแผนช่วงเดือน มีนาคม 2027", "อัปเดตล่าสุด": null }, { "TaskID": "MP-017", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "ตรวจสุขภาพ", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV, IT, MDC-Staff", "วันที่เริ่ม": "2027-04-01", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": "วางแผนช่วงเดือน เมษายน 2027", "อัปเดตล่าสุด": null }];
+    const $ = id => document.getElementById(id);
+    function updateSyncIndicator(message, state) {
+      const dot = $("syncDot"), text = $("syncText");
+      if (text) text.textContent = message;
+      if (dot) dot.style.background = state === "done" ? "#18a56b" : state === "loading" ? "#547fca" : "#d94b55";
+    }
+    const fmt = d => { if (!d) return "—"; let x = new Date(d + "T00:00:00"); return x.toLocaleDateString("th-TH", { day: "2-digit", month: "short", year: "numeric" }) };
+
+    function filtered() { return data; }
+    function clean(v) { return (v ?? "").toString().trim(); }
+    function parseDate(v) {
+      if (!v) return "";
+      if (v instanceof Date && !isNaN(v)) return v.toISOString().slice(0, 10);
+      let s = clean(v);
+      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+      let m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (m) { let day = +m[1], month = +m[2], year = +m[3]; if (year > 2400) year -= 543; return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`; }
+      let n = Number(s); if (Number.isFinite(n) && n > 20000 && n < 80000) { let d = new Date(Date.UTC(1899, 11, 30) + n * 86400000); return d.toISOString().slice(0, 10); }
+      let d = new Date(s); return isNaN(d) ? "" : d.toISOString().slice(0, 10);
+    }
+    function csvParse(text) {
+      let rows = [], row = [], field = "", quoted = false;
+      text = text.replace(/^\uFEFF/, "");
+      for (let i = 0; i < text.length; i++) {
+        let c = text[i], next = text[i + 1];
+        if (c === '"' && quoted && next === '"') { field += '"'; i++; }
+        else if (c === '"') { quoted = !quoted; }
+        else if (c === ',' && !quoted) { row.push(field); field = ""; }
+        else if ((c === '\n' || c === '\r') && !quoted) { if (c === '\r' && next === '\n') i++; row.push(field); if (row.some(x => x.trim() !== "")) rows.push(row); row = []; field = ""; }
+        else field += c;
+      }
+      if (field.length || row.length) { row.push(field); rows.push(row); }
+      return rows;
+    }
+    function rowsToTasks(csv) {
+      const rows = csvParse(csv); if (rows.length < 2) throw new Error("CSV ไม่มีข้อมูลรายการ");
+      const headers = rows[0].map(h => h.trim());
+      const pick = (obj, names) => { for (const n of names) { let key = headers.find(h => h.replace(/\s/g, "").toLowerCase() === n.replace(/\s/g, "").toLowerCase()); if (key && obj[key] !== undefined) return obj[key]; } return ""; };
+      return rows.slice(1).map(cells => {
+        let o = {}; headers.forEach((h, i) => o[h] = cells[i] ?? "");
+        return {
+          TaskID: clean(pick(o, ["TaskID", "Task ID", "รหัสงาน"])),
+          "หมวดงาน": clean(pick(o, ["หมวดงาน", "Category"])),
+          "ระบบ/โครงการ": clean(pick(o, ["ระบบ/โครงการ", "ระบบ / โครงการ", "Project", "System"])),
+          "ขั้นตอนการทำงาน": clean(pick(o, ["ขั้นตอนการทำงาน", "Task", "Work Step", "ขั้นตอน"])),
+          "รายละเอียด": clean(pick(o, ["รายละเอียด", "Description"])),
+          "ผู้รับผิดชอบ": clean(pick(o, ["ผู้รับผิดชอบ", "Owner", "Responsible"])),
+          "วันที่เริ่ม": parseDate(pick(o, ["วันที่เริ่ม", "Start Date", "เริ่ม", "วันเริ่ม"])),
+          "วันที่สิ้นสุด": parseDate(pick(o, ["วันที่สิ้นสุด", "End Date", "วันสิ้นสุด"])),
+          "สถานะ": clean(pick(o, ["สถานะ", "Status"])),
+          "% ความคืบหน้า": clean(pick(o, ["% ความคืบหน้า", "Progress", "%Progress"])),
+          "ความสำคัญ": clean(pick(o, ["ความสำคัญ", "Priority"])),
+          "หมายเหตุ": clean(pick(o, ["หมายเหตุ", "Notes", "Remark"])),
+          "อัปเดตล่าสุด": clean(pick(o, ["อัปเดตล่าสุด", "Last Updated"]))
+        };
+      }).filter(x => x.TaskID || x["ขั้นตอนการทำงาน"]);
+    }
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQjf_cuqOmHAcCv3_tBbBS-KQsuOgHWexgxJVX6BI8VWLNiO625eGt14a4jGjHp7g/pub?gid=1876814560&single=true&output=csv";
+    async function loadSheet() {
+      const status = $("syncStatus"), btn = $("refreshBtn");
+      status.textContent = "กำลังโหลด Google Sheets…"; status.className = "pill progress"; btn.disabled = true;
+      updateSyncIndicator("กำลังโหลด Google Sheets…", "loading");
+      try {
+        const url = SHEET_CSV_URL + (SHEET_CSV_URL.includes("?") ? "&" : "?") + "_=" + Date.now();
+        const response = await fetch(url, { cache: "no-store" });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const csv = await response.text();
+        if (!csv || csv.trim().startsWith("<")) throw new Error("Google Sheets ไม่ได้ส่ง CSV กลับมา");
+        const latest = rowsToTasks(csv); if (!latest.length) throw new Error("ไม่พบแถวข้อมูล Master Plan");
+        data = latest; render();
+        status.textContent = "เชื่อม Google Sheets แล้ว · " + new Date().toLocaleTimeString("th-TH");
+        status.className = "pill done";
+        updateSyncIndicator("เชื่อม Google Sheets แล้ว · " + latest.length + " รายการ", "done");
+      } catch (err) {
+        status.textContent = "โหลดชีตไม่สำเร็จ · แสดงข้อมูลสำรอง";
+        status.className = "pill pending";
+        updateSyncIndicator("โหลดชีตไม่สำเร็จ · แสดงข้อมูลสำรอง", "error");
+        console.warn("Google Sheets load error:", err);
+      } finally { btn.disabled = false; }
+    }
+
+
+    function render() {
+      let list = filtered(); $("total").textContent = list.length; $("scheduled").textContent = list.filter(x => x["วันที่เริ่ม"]).length; $("active").textContent = list.filter(x => x["สถานะ"] === "กำลังดำเนินการ").length; $("noend").textContent = list.filter(x => !x["วันที่สิ้นสุด"]).length; $("countLabel").textContent = `ทั้งหมด ${list.length} รายการ`;
+      $("rows").innerHTML = list.map(x => `<tr><td>${x.TaskID || "—"}</td><td>${x["ระบบ/โครงการ"] || "—"}</td><td class="task">${x["ขั้นตอนการทำงาน"] || "—"}</td><td>${x["ผู้รับผิดชอบ"] || "—"}</td><td>${fmt(x["วันที่เริ่ม"])}</td><td>${fmt(x["วันที่สิ้นสุด"])}</td><td><span class="pill">${x["สถานะ"] || "ยังไม่ระบุ"}</span></td><td class="note">${x["หมายเหตุ"] || "—"}</td></tr>`).join("");
+      let dated = list.filter(x => x["วันที่เริ่ม"]); let min = dated.length ? Math.min(...dated.map(x => new Date(x["วันที่เริ่ม"]).getTime())) : new Date("2026-01-01").getTime(); let max = dated.length ? Math.max(...dated.map(x => new Date(x["วันที่สิ้นสุด"] || x["วันที่เริ่ม"]).getTime())) : new Date("2027-12-31").getTime(); let start = new Date(min); start.setMonth(0); start.setDate(1); let end = new Date(max); end.setMonth(11); end.setDate(31); let span = end - start || 1;
+      let months = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+      let yearStart = start.getFullYear(), yearEnd = end.getFullYear(); let monthHeads = []; for (let y = yearStart; y <= yearEnd; y++)months.forEach(m => monthHeads.push(m + " " + y));
+      $("rangeLabel").textContent = `${yearStart}–${yearEnd}`;
+      $("gantt").innerHTML = `<div class="gantt"><div class="gantt-head"><div>ขั้นตอนการทำงาน</div><div class="months" style="grid-template-columns:repeat(${monthHeads.length},1fr)">${monthHeads.map(m => `<span>${m}</span>`).join("")}</div></div>${dated.map(x => { let a = new Date(x["วันที่เริ่ม"]), b = new Date(x["วันที่สิ้นสุด"] || x["วันที่เริ่ม"]); let left = Math.max(0, (a - start) / span * 100), width = Math.max(.7, (b - a) / span * 100); return `<div class="gantt-row"><div class="glabel" title="${x["ขั้นตอนการทำงาน"]}">${x.TaskID} · ${x["ขั้นตอนการทำงาน"]}</div><div class="track"><div class="bar" title="${fmt(x["วันที่เริ่ม"])} – ${fmt(x["วันที่สิ้นสุด"])}" style="left:${left}%;width:${Math.min(width, 100 - left)}%"></div></div></div>` }).join("")}</div>${dated.length ? "" : '<div class="empty">ไม่มีรายการที่มีวันที่เริ่ม</div>'}`;
+    }
+    $("refreshBtn").addEventListener("click", loadSheet);
+    render(); loadSheet(); setInterval(loadSheet, 5 * 60 * 1000);
+  </script>
+  <div id="sheetSyncStatus"
+    style="position:fixed;bottom:16px;right:16px;z-index:9999;background:#fff;border:1px solid #dbe3ef;border-radius:12px;padding:10px 14px;font:13px Kanit,sans-serif;color:#30415c;box-shadow:0 8px 24px #1a2b4518">
+    <span id="syncDot"
+      style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#d94b55;margin-right:7px"></span>
+    <span id="syncText">กำลังเชื่อมต่อ Google Sheets…</span>
+    <button id="syncRefresh"
+      style="margin-left:10px;border:0;background:#2456a6;color:white;border-radius:7px;padding:5px 9px;cursor:pointer">รีเฟรช</button>
+  </div>
+  <script>document.getElementById('syncRefresh').addEventListener('click', loadSheet);</script>
+</body>
+
+</html>
