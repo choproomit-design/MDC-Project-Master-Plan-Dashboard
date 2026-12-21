@@ -27,7 +27,7 @@
 
     body {
       margin: 0;
-      background: radial-gradient(ellipse at top right, #e5f5ed 0, transparent 34%), var(--bg);
+      background: radial-gradient(ellipse at top right, #eaf1fc 0, transparent 36%), var(--bg);
       font-family: Kanit, sans-serif;
       color: var(--ink)
     }
@@ -84,7 +84,7 @@
     main {
       max-width: 1580px;
       margin: auto;
-      padding: 28px clamp(14px, 3vw, 42px)
+      padding: 22px clamp(14px, 3vw, 42px)
     }
 
     .toolbar {
@@ -140,17 +140,17 @@
     .cards {
       display: grid;
       grid-template-columns: repeat(4, minmax(150px, 1fr));
-      gap: 16px;
-      margin-bottom: 24px
+      gap: 13px;
+      margin-bottom: 20px
     }
 
     .card {
       position: relative;
       background: #fff;
       border: 1px solid #e4e9f2;
-      border-radius: 18px;
-      padding: 21px 23px;
-      box-shadow: 0 7px 24px #18375b08;
+      border-radius: 15px;
+      padding: 16px 20px;
+      box-shadow: 0 5px 18px #18375b0a;
       overflow: hidden
     }
 
@@ -172,10 +172,10 @@
     }
 
     .num {
-      font-size: 35px;
-      line-height: 1.25;
+      font-size: 30px;
+      line-height: 1.2;
       font-weight: 600;
-      margin-top: 8px;
+      margin-top: 5px;
       color: var(--deep)
     }
 
@@ -186,10 +186,10 @@
     .panel {
       background: #fff;
       border: 1px solid #e4e9f2;
-      border-radius: 18px;
-      margin-bottom: 23px;
+      border-radius: 15px;
+      margin-bottom: 20px;
       overflow: hidden;
-      box-shadow: 0 7px 24px #18375b08
+      box-shadow: 0 5px 18px #18375b0a
     }
 
     .content-head {
@@ -197,7 +197,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      padding: 21px 24px;
+      padding: 16px 20px;
       border-bottom: 1px solid #edf0f6
     }
 
@@ -279,7 +279,7 @@
     }
 
     .timeline {
-      padding: 22px 24px;
+      padding: 18px 20px;
       overflow: auto
     }
 
@@ -309,7 +309,7 @@
     }
 
     .gantt-row {
-      padding: 12px 0;
+      padding: 10px 0;
       border-top: 1px solid #f0f3f8
     }
 
@@ -567,11 +567,26 @@
     function render() {
       let list = filtered(); $("total").textContent = list.length; $("scheduled").textContent = list.filter(x => x["วันที่เริ่ม"]).length; $("active").textContent = list.filter(x => x["สถานะ"] === "กำลังดำเนินการ").length; $("noend").textContent = list.filter(x => !x["วันที่สิ้นสุด"]).length; $("countLabel").textContent = `ทั้งหมด ${list.length} รายการ`;
       $("rows").innerHTML = list.map(x => `<tr><td>${x.TaskID || "—"}</td><td>${x["ระบบ/โครงการ"] || "—"}</td><td class="task">${x["ขั้นตอนการทำงาน"] || "—"}</td><td>${x["ผู้รับผิดชอบ"] || "—"}</td><td>${fmt(x["วันที่เริ่ม"])}</td><td>${fmt(x["วันที่สิ้นสุด"])}</td><td><span class="pill">${x["สถานะ"] || "ยังไม่ระบุ"}</span></td><td class="note">${x["หมายเหตุ"] || "—"}</td></tr>`).join("");
-      let dated = list.filter(x => x["วันที่เริ่ม"]); let min = dated.length ? Math.min(...dated.map(x => new Date(x["วันที่เริ่ม"]).getTime())) : new Date("2026-01-01").getTime(); let max = dated.length ? Math.max(...dated.map(x => new Date(x["วันที่สิ้นสุด"] || x["วันที่เริ่ม"]).getTime())) : new Date("2027-12-31").getTime(); let start = new Date(min); start.setMonth(0); start.setDate(1); let end = new Date(max); end.setMonth(11); end.setDate(31); let span = end - start || 1;
+      const dayMs = 86400000;
+      const toUtcDay = value => {
+        const match = clean(value).match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+        if (!match) return NaN;
+        const stamp = Date.UTC(+match[1], +match[2] - 1, +match[3]);
+        const check = new Date(stamp);
+        return check.getUTCFullYear() === +match[1] && check.getUTCMonth() === +match[2] - 1 && check.getUTCDate() === +match[3] ? stamp : NaN;
+      };
+      const dated = list.map(x => ({ ...x, startMs: toUtcDay(x["วันที่เริ่ม"]), endMs: toUtcDay(x["วันที่สิ้นสุด"]) }))
+        .filter(x => Number.isFinite(x.startMs))
+        .map(x => ({ ...x, endMs: Number.isFinite(x.endMs) && x.endMs >= x.startMs ? x.endMs : x.startMs }));
+      const yearStart = dated.length ? Math.min(...dated.map(x => new Date(x.startMs).getUTCFullYear())) : 2026;
+      const yearEnd = dated.length ? Math.max(...dated.map(x => new Date(x.endMs).getUTCFullYear())) : 2027;
+      const start = Date.UTC(yearStart, 0, 1);
+      const endExclusive = Date.UTC(yearEnd + 1, 0, 1);
+      const spanDays = (endExclusive - start) / dayMs;
       let months = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
-      let yearStart = start.getFullYear(), yearEnd = end.getFullYear(); let monthHeads = []; for (let y = yearStart; y <= yearEnd; y++)months.forEach(m => monthHeads.push(m + " " + y));
+      let monthHeads = []; for (let y = yearStart; y <= yearEnd; y++) months.forEach(m => monthHeads.push(m + " " + y));
       $("rangeLabel").textContent = `${yearStart}–${yearEnd}`;
-      $("gantt").innerHTML = `<div class="gantt"><div class="gantt-head"><div>ขั้นตอนการทำงาน</div><div class="months" style="grid-template-columns:repeat(${monthHeads.length},1fr)">${monthHeads.map(m => `<span>${m}</span>`).join("")}</div></div>${dated.map(x => { let a = new Date(x["วันที่เริ่ม"]), b = new Date(x["วันที่สิ้นสุด"] || x["วันที่เริ่ม"]); let dayMs = 86400000; let left = Math.max(0, (a - start) / span * 100), width = Math.max(.7, ((b - a) + dayMs) / span * 100); return `<div class="gantt-row"><div class="glabel" title="${x["ขั้นตอนการทำงาน"]}">${x.TaskID} · ${x["ขั้นตอนการทำงาน"]}</div><div class="track"><div class="bar" title="${fmt(x["วันที่เริ่ม"])} – ${fmt(x["วันที่สิ้นสุด"])}" style="left:${left}%;width:${Math.min(width, 100 - left)}%"></div></div></div>` }).join("")}</div>${dated.length ? "" : '<div class="empty">ไม่มีรายการที่มีวันที่เริ่ม</div>'}`;
+      $("gantt").innerHTML = `<div class="gantt"><div class="gantt-head"><div>ขั้นตอนการทำงาน</div><div class="months" style="grid-template-columns:repeat(${monthHeads.length},1fr)">${monthHeads.map(m => `<span>${m}</span>`).join("")}</div></div>${dated.map(x => { const durationDays = Math.max(1, (x.endMs - x.startMs) / dayMs + 1); const left = ((x.startMs - start) / dayMs) / spanDays * 100; const width = durationDays / spanDays * 100; const safeLeft = Math.max(0, Math.min(left, 100)); const safeWidth = Math.max(0, Math.min(width, 100 - safeLeft)); return `<div class="gantt-row"><div class="glabel" title="${x["ขั้นตอนการทำงาน"]}">${x.TaskID} · ${x["ขั้นตอนการทำงาน"]}</div><div class="track"><div class="bar" title="${fmt(x["วันที่เริ่ม"])} – ${fmt(x["วันที่สิ้นสุด"] || x["วันที่เริ่ม"])}" style="left:${safeLeft}%;width:${safeWidth}%"></div></div></div>` }).join("")}</div>${dated.length ? "" : '<div class="empty">ไม่มีรายการที่มีวันที่เริ่ม</div>'}`;
     }
     $("refreshBtn").addEventListener("click", loadSheet);
     render(); loadSheet(); setInterval(loadSheet, 5 * 60 * 1000);
