@@ -428,6 +428,90 @@
       box-shadow: 0 1px 4px #12366f18
     }
 
+    .bar-note {
+      margin-left: 6px;
+      color: #c92f3a;
+      font-weight: 700
+    }
+
+    #sheetSyncStatus {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      max-width: calc(100vw - 32px)
+    }
+
+    #sheetSyncStatus #syncDot {
+      flex: 0 0 8px;
+      margin-right: 0 !important
+    }
+
+    #sheetSyncStatus #syncText {
+      flex: 1 1 180px
+    }
+
+    .sheet-settings {
+      position: relative
+    }
+
+    .sheet-settings summary {
+      list-style: none;
+      cursor: pointer;
+      border: 1px solid #d8e1ed;
+      border-radius: 7px;
+      padding: 5px 9px;
+      background: #fff;
+      color: #12366f
+    }
+
+    .sheet-settings summary::-webkit-details-marker {
+      display: none
+    }
+
+    .sheet-settings form {
+      position: absolute;
+      right: 0;
+      bottom: calc(100% + 10px);
+      display: grid;
+      gap: 8px;
+      width: min(440px, calc(100vw - 32px));
+      padding: 16px;
+      border: 1px solid #dbe3ef;
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 8px 24px #12366f24
+    }
+
+    .sheet-settings label {
+      color: #12366f;
+      font-weight: 600
+    }
+
+    .sheet-settings input {
+      width: 100%;
+      padding: 8px 10px;
+      font-size: 13px
+    }
+
+    .sheet-settings small {
+      color: var(--muted);
+      font-size: 12px
+    }
+
+    .sheet-config-message {
+      min-height: 20px;
+      font-size: 13px
+    }
+
+    .sheet-config-message.error {
+      color: #b72934
+    }
+
+    .sheet-config-message.success {
+      color: #1f4f99
+    }
+
     .empty {
       padding: 34px;
       text-align: center;
@@ -584,6 +668,7 @@
 
     function filtered() { return data; }
     function clean(v) { return (v ?? "").toString().trim(); }
+    function escapeHtml(value) { return value.replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]); }
     function parseDate(v) {
       if (!v) return "";
       if (v instanceof Date && !isNaN(v)) return v.toISOString().slice(0, 10);
@@ -631,10 +716,50 @@
         };
       }).filter(x => x.TaskID || x["ขั้นตอนการทำงาน"]);
     }
-    const SHEET_CSV_URLS = [
+    const DEFAULT_SHEET_CSV_URLS = [
       "https://docs.google.com/spreadsheets/d/e/2PACX-1vQjf_cuqOmHAcCv3_tBbBS-KQsuOgHWexgxJVX6BI8VWLNiO625eGt14a4jGjHp7g/pub?gid=1876814560&single=true&output=csv",
       "https://docs.google.com/spreadsheets/d/e/2PACX-1vQjf_cuqOmHAcCv3_tBbBS-KQsuOgHWexgxJVX6BI8VWLNiO625eGt14a4jGjHp7g/gviz/tq?gid=1876814560&tqx=out:csv"
     ];
+    const SHEET_URL_STORAGE_KEY = "mdcProjectMasterPlan.sheetUrl";
+    let sheetCsvUrls = DEFAULT_SHEET_CSV_URLS;
+    function getSheetCsvUrls(value) {
+      let url;
+      try { url = new URL(value.trim()); } catch { throw new Error("ลิงก์ไม่ถูกต้อง"); }
+      if (url.protocol !== "https:" || url.hostname !== "docs.google.com") {
+        throw new Error("กรุณาใช้ลิงก์ Google Sheets ที่ขึ้นต้นด้วย https://docs.google.com");
+      }
+      if (url.username || url.password) throw new Error("ลิงก์ Google Sheets ต้องไม่มีชื่อผู้ใช้หรือรหัสผ่าน");
+      const match = url.pathname.match(/^\/spreadsheets\/(?:u\/\d+\/)?d\/(e\/)?([^/]+)(?:\/([^/]+))?/);
+      if (!match) throw new Error("ไม่พบรหัสชีตในลิงก์ Google Sheets");
+      const published = Boolean(match[1]);
+      const sheetId = match[2];
+      const action = match[3] || "";
+      const hashParams = new URLSearchParams(url.hash.replace(/^#/, ""));
+      const gid = url.searchParams.get("gid") || hashParams.get("gid") || "0";
+      if (url.pathname.endsWith("/gviz/tq")) {
+        url.searchParams.set("gid", gid);
+        url.searchParams.set("tqx", "out:csv");
+        return [url.toString()];
+      }
+      if (published) {
+        if (action !== "pub" && action !== "pubhtml") {
+          throw new Error("ลิงก์เผยแพร่ชีตต้องลงท้ายด้วย /pub หรือ /pubhtml");
+        }
+        const baseUrl = `https://docs.google.com/spreadsheets/d/e/${sheetId}`;
+        return [
+          `${baseUrl}/pub?gid=${encodeURIComponent(gid)}&single=true&output=csv`,
+          `${baseUrl}/gviz/tq?gid=${encodeURIComponent(gid)}&tqx=out:csv`
+        ];
+      }
+      const baseUrl = `https://docs.google.com/spreadsheets/d/${sheetId}`;
+      const csvUrl = action === "export" ? url : new URL(`${baseUrl}/export`);
+      csvUrl.searchParams.set("format", "csv");
+      csvUrl.searchParams.set("gid", gid);
+      return [
+        csvUrl.toString(),
+        `${baseUrl}/gviz/tq?gid=${encodeURIComponent(gid)}&tqx=out:csv`
+      ];
+    }
     async function loadSheet() {
       const status = $("syncStatus"), btn = $("refreshBtn");
       status.textContent = "กำลังโหลด Google Sheets…"; status.className = "pill progress"; btn.disabled = true;
@@ -642,7 +767,7 @@
       try {
         let latest = [];
         let lastError = null;
-        for (const sheetUrl of SHEET_CSV_URLS) {
+        for (const sheetUrl of sheetCsvUrls) {
           const controller = new AbortController();
           const timeoutId = setTimeout(() => controller.abort(), 15000);
           try {
@@ -668,7 +793,9 @@
         data = latest; render();
         status.textContent = "เชื่อม Google Sheets แล้ว · " + new Date().toLocaleTimeString("th-TH");
         status.className = "pill done";
+        status.removeAttribute("title");
         updateSyncIndicator("เชื่อม Google Sheets แล้ว · " + latest.length + " รายการ", "done");
+        return true;
       } catch (err) {
         const detail = err && err.name === "AbortError"
           ? "หมดเวลาการเชื่อมต่อ"
@@ -678,6 +805,7 @@
         status.className = "pill pending";
         updateSyncIndicator("โหลดชีตไม่สำเร็จ · " + detail, "error");
         console.warn("Google Sheets load error:", detail, err);
+        return false;
       } finally { btn.disabled = false; }
     }
 
@@ -735,7 +863,7 @@
       });
       const axisTemplate = `repeat(${axisItems.length}, minmax(${unitWidth}px, 1fr))`;
       const axis = axisItems.map(item => `<span title="${item.title}">${item.label}</span>`).join("");
-      $("gantt").innerHTML = `<div class="gantt" style="min-width:${ganttWidth}px"><div class="gantt-head"><div>ขั้นตอนการทำงาน</div><div class="axis" style="grid-template-columns:${axisTemplate}">${axis}</div></div>${dated.map(x => { const durationDays = Math.max(1, (x.endMs - x.startMs) / dayMs + 1); const left = ((x.startMs - start) / dayMs) / spanDays * 100; const width = durationDays / spanDays * 100; const safeLeft = Math.max(0, Math.min(left, 100)); const safeWidth = Math.max(0, Math.min(width, 100 - safeLeft)); const dateRange = `${fmt(x["วันที่เริ่ม"])} – ${x["วันที่สิ้นสุด"] ? fmt(x["วันที่สิ้นสุด"]) : "ไม่ระบุ"}`; const background = `repeating-linear-gradient(to right,#f4f7fc 0,#f4f7fc ${unitWidth - 1}px,#dfe7f2 ${unitWidth - 1}px,#dfe7f2 ${unitWidth}px)`; return `<div class="gantt-row"><div class="glabel" title="${x["ขั้นตอนการทำงาน"]}">${x.TaskID} · ${x["ขั้นตอนการทำงาน"]}</div><div class="track" style="background:${background}"><div class="bar" title="${dateRange}" style="left:${safeLeft}%;width:${safeWidth}%"></div><span class="bar-date" style="left:${safeLeft + safeWidth}%">${dateRange}</span></div></div>` }).join("")}</div>${dated.length ? "" : '<div class="empty">ไม่มีรายการที่มีวันที่เริ่ม</div>'}`;
+      $("gantt").innerHTML = `<div class="gantt" style="min-width:${ganttWidth}px"><div class="gantt-head"><div>ขั้นตอนการทำงาน</div><div class="axis" style="grid-template-columns:${axisTemplate}">${axis}</div></div>${dated.map(x => { const durationDays = Math.max(1, (x.endMs - x.startMs) / dayMs + 1); const left = ((x.startMs - start) / dayMs) / spanDays * 100; const width = durationDays / spanDays * 100; const safeLeft = Math.max(0, Math.min(left, 100)); const safeWidth = Math.max(0, Math.min(width, 100 - safeLeft)); const dateRange = `${fmt(x["วันที่เริ่ม"])} – ${x["วันที่สิ้นสุด"] ? fmt(x["วันที่สิ้นสุด"]) : "ไม่ระบุ"}`;       const note = clean(x["หมายเหตุ"]); const noteLabel = note ? `<span class="bar-note"> · ${escapeHtml(note)}</span>` : ""; const background = `repeating-linear-gradient(to right,#f4f7fc 0,#f4f7fc ${unitWidth - 1}px,#dfe7f2 ${unitWidth - 1}px,#dfe7f2 ${unitWidth}px)`; return `<div class="gantt-row"><div class="glabel" title="${x["ขั้นตอนการทำงาน"]}">${x.TaskID} · ${x["ขั้นตอนการทำงาน"]}</div><div class="track" style="background:${background}"><div class="bar" title="${dateRange}" style="left:${safeLeft}%;width:${safeWidth}%"></div><span class="bar-date" style="left:${safeLeft + safeWidth}%">${dateRange}${noteLabel}</span></div></div>` }).join("")}</div>${dated.length ? "" : '<div class="empty">ไม่มีรายการที่มีวันที่เริ่ม</div>'}`;
     }
     $("refreshBtn").addEventListener("click", loadSheet);
     document.querySelectorAll(".zoom-btn").forEach(button => {
@@ -744,7 +872,7 @@
         render();
       });
     });
-    render(); loadSheet(); setInterval(loadSheet, 5 * 60 * 1000);
+    render();
   </script>
   <div id="sheetSyncStatus"
     style="position:fixed;bottom:16px;right:16px;z-index:9999;background:#fff;border:1px solid #dbe3ef;border-radius:12px;padding:10px 14px;font:14px Kanit,sans-serif;color:#30415c;box-shadow:0 8px 24px #12366f18">
@@ -753,8 +881,67 @@
     <span id="syncText">กำลังเชื่อมต่อ Google Sheets…</span>
     <button id="syncRefresh"
       style="margin-left:10px;border:0;background:#1f4f99;color:white;border-radius:7px;padding:5px 9px;cursor:pointer">รีเฟรช</button>
+    <details class="sheet-settings">
+      <summary>ตั้งค่าชีต</summary>
+      <form id="sheetUrlForm">
+        <label for="sheetUrlInput">ลิงก์ Google Sheets</label>
+        <input id="sheetUrlInput" type="url" required autocomplete="url" placeholder="https://docs.google.com/spreadsheets/d/...">
+        <small>วางลิงก์แท็บที่ต้องการ ชีตต้องเผยแพร่หรือแชร์ให้ทุกคนที่มีลิงก์ดูได้ ลิงก์จะบันทึกในเบราว์เซอร์นี้</small>
+        <div id="sheetConfigMessage" class="sheet-config-message" role="status" aria-live="polite"></div>
+        <button class="primary" type="submit">บันทึกลิงก์และโหลดข้อมูล</button>
+      </form>
+    </details>
   </div>
-  <script>document.getElementById('syncRefresh').addEventListener('click', loadSheet);</script>
+  <script>
+    const sheetUrlInput = document.getElementById("sheetUrlInput");
+    const sheetUrlForm = document.getElementById("sheetUrlForm");
+    const sheetConfigMessage = document.getElementById("sheetConfigMessage");
+    const sheetSubmitButton = sheetUrlForm.querySelector('button[type="submit"]');
+    function setSheetConfigMessage(message, state) {
+      sheetConfigMessage.textContent = message;
+      sheetConfigMessage.className = "sheet-config-message" + (state ? " " + state : "");
+    }
+    try {
+      const savedSheetUrl = localStorage.getItem(SHEET_URL_STORAGE_KEY);
+      sheetUrlInput.value = savedSheetUrl || DEFAULT_SHEET_CSV_URLS[0];
+      if (savedSheetUrl) {
+        try { sheetCsvUrls = getSheetCsvUrls(savedSheetUrl); }
+        catch (err) { setSheetConfigMessage("ลิงก์ที่บันทึกไว้ไม่ถูกต้อง กรุณาแก้ไขแล้วบันทึกใหม่", "error"); }
+      }
+    } catch (err) {
+      sheetUrlInput.value = DEFAULT_SHEET_CSV_URLS[0];
+      setSheetConfigMessage("อ่านลิงก์ที่บันทึกไว้ไม่ได้ การตั้งค่าอาจไม่คงอยู่เมื่อปิดหน้า", "error");
+      console.warn("Google Sheets setting load error:", err);
+    }
+    document.getElementById("syncRefresh").addEventListener("click", loadSheet);
+    sheetUrlForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      let nextUrls;
+      try { nextUrls = getSheetCsvUrls(sheetUrlInput.value); }
+      catch (err) {
+        setSheetConfigMessage(err.message || "ลิงก์ไม่ถูกต้อง", "error");
+        return;
+      }
+      sheetCsvUrls = nextUrls;
+      let saved = true;
+      try { localStorage.setItem(SHEET_URL_STORAGE_KEY, sheetUrlInput.value.trim()); }
+      catch (err) {
+        saved = false;
+        console.warn("Google Sheets setting save error:", err);
+      }
+      sheetSubmitButton.disabled = true;
+      setSheetConfigMessage(saved ? "กำลังบันทึกลิงก์และโหลดข้อมูล…" : "กำลังโหลดลิงก์นี้ แต่บันทึกถาวรไม่ได้…");
+      const loaded = await loadSheet();
+      if (loaded) {
+        setSheetConfigMessage(saved ? "บันทึกลิงก์และโหลดข้อมูลสำเร็จ" : "โหลดข้อมูลสำเร็จ แต่บันทึกลิงก์ถาวรไม่ได้", saved ? "success" : "error");
+      } else {
+        setSheetConfigMessage(saved ? "บันทึกลิงก์แล้ว แต่โหลดชีตไม่สำเร็จ ตรวจสอบลิงก์และสิทธิ์การอ่าน" : "โหลดชีตไม่สำเร็จ และบันทึกลิงก์ถาวรไม่ได้", "error");
+      }
+      sheetSubmitButton.disabled = false;
+    });
+    loadSheet();
+    setInterval(loadSheet, 5 * 60 * 1000);
+  </script>
 </body>
 
 </html>
