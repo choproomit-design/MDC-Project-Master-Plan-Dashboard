@@ -10,15 +10,17 @@
     @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap');
 
     :root {
-      --green: #2456a6;
-      --deep: #173b78;
-      --mint: #eaf1fc;
-      --ink: #18283d;
-      --muted: #718096;
-      --bg: #f5f7fb;
-      --line: #e4e9f2;
-      --gold: #d94b55;
-      --blue: #2456a6
+      --green: #1f4f99;
+      --deep: #12366f;
+      --mint: #edf3fb;
+      --ink: #17243a;
+      --muted: #667793;
+      --bg: #f6f8fc;
+      --line: #dde5f0;
+      --gold: #c92f3a;
+      --blue: #1f4f99;
+      --red: #c92f3a;
+      --navy: #12366f
     }
 
     * {
@@ -27,56 +29,58 @@
 
     body {
       margin: 0;
-      background: radial-gradient(ellipse at top right, #e5f5ed 0, transparent 34%), var(--bg);
+      background: radial-gradient(ellipse at top right, #edf3fb 0, transparent 34%), var(--bg);
       font-family: Kanit, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
       color: var(--ink)
     }
 
     header {
       position: relative;
       overflow: hidden;
-      background: linear-gradient(115deg, #142f60 0%, #2456a6 62%, #4779c8 100%);
+      background: linear-gradient(115deg, #102e60 0%, #1f4f99 62%, #3f70b8 100%);
       color: white;
-      padding: 30px clamp(20px, 4vw, 56px);
+      padding: 12px clamp(16px, 3vw, 40px);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 18px
+      gap: 12px
     }
 
     header:after {
       content: "";
       position: absolute;
-      width: 360px;
-      height: 360px;
+      width: 280px;
+      height: 280px;
       border: 1px solid #ffffff17;
       border-radius: 50%;
       right: 6%;
-      top: -210px;
+      top: -165px;
       box-shadow: 0 0 0 45px #ffffff08, 0 0 0 90px #ffffff05
     }
 
     header h1 {
       margin: 0;
-      font-size: clamp(24px, 3vw, 34px);
+      font-size: clamp(20px, 2vw, 26px);
       font-weight: 600;
       letter-spacing: -.4px
     }
 
     header p {
       margin: 5px 0 0;
-      color: #e5edff;
-      font-size: 14px
+      color: #edf3ff;
+      font-size: 13px
     }
 
     .brand {
       position: relative;
       z-index: 1;
-      font-size: 12px;
+      font-size: 11px;
       letter-spacing: 1.3px;
       background: #ffffff17;
       border: 1px solid #ffffff30;
-      padding: 11px 16px;
+      padding: 7px 10px;
       border-radius: 12px;
       backdrop-filter: blur(8px)
     }
@@ -107,7 +111,7 @@
     select,
     input {
       font: inherit;
-      border: 1px solid #dce7e1;
+      border: 1px solid #d8e1ed;
       background: #fff;
       border-radius: 11px;
       padding: 10px 13px;
@@ -118,8 +122,8 @@
 
     input:focus,
     select:focus {
-      border-color: #547fca;
-      box-shadow: 0 0 0 3px #2456a615
+      border-color: #1f4f99;
+      box-shadow: 0 0 0 3px #1f4f9915
     }
 
     button {
@@ -128,7 +132,7 @@
 
     button:hover {
       transform: translateY(-1px);
-      box-shadow: 0 5px 15px #143c2b12
+      box-shadow: 0 5px 15px #12366f18
     }
 
     button.primary {
@@ -147,7 +151,7 @@
     .card {
       position: relative;
       background: #fff;
-      border: 1px solid #e4e9f2;
+      border: 1px solid #dde5f0;
       border-radius: 18px;
       padding: 21px 23px;
       box-shadow: 0 7px 24px #18375b08;
@@ -168,7 +172,7 @@
 
     .card small {
       color: var(--muted);
-      font-size: 13px
+      font-size: 15px
     }
 
     .num {
@@ -185,7 +189,7 @@
 
     .panel {
       background: #fff;
-      border: 1px solid #e4e9f2;
+      border: 1px solid #dde5f0;
       border-radius: 18px;
       margin-bottom: 23px;
       overflow: hidden;
@@ -202,14 +206,39 @@
     }
 
     .content-head h2 {
-      font-size: 19px;
+      font-size: 21px;
       font-weight: 600;
       margin: 0;
-      color: #203c69
+      color: #173d78
+    }
+
+    .task-drawer > summary {
+      list-style: none;
+      cursor: pointer;
+      user-select: none
+    }
+
+    .task-drawer > summary::-webkit-details-marker {
+      display: none
+    }
+
+    .task-drawer > summary:after {
+      content: "";
+      width: 9px;
+      height: 9px;
+      margin-left: auto;
+      border-right: 2px solid #1f4f99;
+      border-bottom: 2px solid #1f4f99;
+      transform: rotate(45deg);
+      transition: transform .18s
+    }
+
+    .task-drawer[open] > summary:after {
+      transform: rotate(225deg)
     }
 
     .sub {
-      font-size: 12px;
+      font-size: 14px;
       color: var(--muted)
     }
 
@@ -228,13 +257,13 @@
       text-align: left;
       padding: 15px 16px;
       border-bottom: 1px solid #edf0f6;
-      font-size: 13px;
+      font-size: 15px;
       vertical-align: top
     }
 
     th {
-      background: #f7f9fd;
-      color: #61736b;
+      background: #f4f7fb;
+      color: #526887;
       font-weight: 500;
       white-space: nowrap
     }
@@ -245,7 +274,7 @@
 
     .task {
       font-weight: 500;
-      color: #213f70
+      color: #173d78
     }
 
     .note {
@@ -257,25 +286,25 @@
       display: inline-block;
       border-radius: 30px;
       padding: 5px 11px;
-      font-size: 11px;
-      background: #eef3f1;
-      color: #65736f;
+      font-size: 13px;
+      background: #edf1f7;
+      color: #5d6d83;
       white-space: nowrap
     }
 
     .pill.done {
-      background: #e8effc;
-      color: #2456a6
+      background: #e8effa;
+      color: #1f4f99
     }
 
     .pill.progress {
-      background: #fdebed;
-      color: #b82f3c
+      background: #fdebec;
+      color: #b72934
     }
 
     .pill.pending {
       background: #fff0f1;
-      color: #b82f3c
+      color: #b72934
     }
 
     .timeline {
@@ -287,6 +316,29 @@
       min-width: 950px
     }
 
+    .zoom-controls {
+      display: inline-flex;
+      gap: 3px;
+      padding: 3px;
+      background: #edf1f7;
+      border-radius: 9px
+    }
+
+    .zoom-btn {
+      border: 0;
+      border-radius: 7px;
+      padding: 5px 9px;
+      color: #526887;
+      background: transparent;
+      font-size: 14px;
+      line-height: 1.4
+    }
+
+    .zoom-btn.active {
+      color: #fff;
+      background: var(--blue)
+    }
+
     .gantt-head,
     .gantt-row {
       display: grid;
@@ -296,9 +348,21 @@
     }
 
     .gantt-head {
-      font-size: 12px;
+      font-size: 14px;
       color: var(--muted);
       padding: 8px 0 16px
+    }
+
+    .gantt-head > div:first-child,
+    .gantt-row > .glabel {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: #fff
+    }
+
+    .gantt-head > div:first-child {
+      z-index: 3
     }
 
     .months {
@@ -314,7 +378,7 @@
     }
 
     .glabel {
-      font-size: 12px;
+      font-size: 14px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -324,7 +388,7 @@
     .track {
       height: 27px;
       position: relative;
-      background: repeating-linear-gradient(to right, #f4f7fc 0, #f4f7fc calc(1.6667% - 1px), #e1e8f3 calc(1.6667% - 1px), #e1e8f3 1.6667%);
+      background: repeating-linear-gradient(to right, #f4f7fc 0, #f4f7fc calc(1.6667% - 1px), #dfe7f2 calc(1.6667% - 1px), #dfe7f2 1.6667%);
       border-radius: 8px
     }
 
@@ -333,9 +397,24 @@
       top: 5px;
       height: 17px;
       border-radius: 7px;
-      background: linear-gradient(90deg, #2456a6, #8fb3ed);
+      background: linear-gradient(90deg, #1f4f99, #c92f3a);
       min-width: 8px;
-      box-shadow: 0 2px 7px #2456a624
+      box-shadow: 0 2px 7px #1f4f9930
+    }
+
+    .bar-date {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      margin-left: 8px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: #fff;
+      color: #12366f;
+      font-size: 12px;
+      line-height: 1.4;
+      white-space: nowrap;
+      box-shadow: 0 1px 4px #12366f18
     }
 
     .empty {
@@ -346,14 +425,14 @@
 
     footer {
       text-align: center;
-      color: #87958e;
-      font-size: 12px;
+      color: #73829a;
+      font-size: 13px;
       padding: 12px 0 28px
     }
 
     @media(max-width:900px) {
       header {
-        padding: 22px;
+        padding: 16px;
         align-items: flex-start;
         flex-direction: column
       }
@@ -400,20 +479,20 @@
     }
 
     .months span {
-      font-size: 10px;
-      color: #71817a
+      font-size: 11px;
+      color: #718096
     }
 
     .month-group {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      border-left: 1px solid #dfe9e3
+      border-left: 1px solid #dfe7f2
     }
 
     .month-group span {
-      font-size: 10px;
+      font-size: 11px;
       text-align: center;
-      color: #819089;
+      color: #718096;
       padding: 3px 0
     }
   </style>
@@ -428,7 +507,7 @@
     <div class="brand">PROJECT TIMELINE · MDC</div>
   </header>
   <main>
-    <div><b style="font-size:21px;font-weight:600;color:#1d417b">ภาพรวมโครงการ</b>
+    <div><b style="font-size:21px;font-weight:600;color:#12366f">ภาพรวมโครงการ</b>
       <div class="sub">ติดตามแผนงาน ระยะเวลา และความคืบหน้าของโครงการในมุมมองเดียว</div>
       <section class="cards">
         <div class="card"><small>รายการงานทั้งหมด</small>
@@ -451,15 +530,21 @@
             <div class="sub">แสดงช่วงเวลาของแต่ละงานตามวันที่เริ่มและวันที่สิ้นสุด</div>
           </div>
           <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span class="sub" id="rangeLabel">ปี
-              2026–2027</span><span class="pill" id="syncStatus">ข้อมูลตัวอย่างในเว็บ</span><button class="primary"
-              id="refreshBtn" type="button" style="padding:7px 12px;font-size:12px">รีเฟรชข้อมูล</button></div>
+              2026–2027</span>
+            <div class="zoom-controls" role="group" aria-label="ระดับการซูม Timeline">
+              <button class="zoom-btn" data-zoom="year" type="button" aria-pressed="false">ปี</button>
+              <button class="zoom-btn active" data-zoom="month" type="button" aria-pressed="true">เดือน</button>
+              <button class="zoom-btn" data-zoom="week" type="button" aria-pressed="false">สัปดาห์</button>
+            </div>
+            <span class="pill" id="syncStatus">ข้อมูลตัวอย่างในเว็บ</span><button class="primary"
+              id="refreshBtn" type="button" style="padding:7px 12px;font-size:14px">รีเฟรชข้อมูล</button></div>
         </div>
         <div class="timeline" id="gantt"></div>
       </section>
-      <section class="panel">
-        <div class="content-head">
+      <details class="panel task-drawer">
+        <summary class="content-head">
           <h2>รายการแผนงาน</h2><span class="sub" id="countLabel"></span>
-        </div>
+        </summary>
         <div class="table-wrap">
           <table>
             <thead>
@@ -477,16 +562,17 @@
             <tbody id="rows"></tbody>
           </table>
         </div>
-      </section>
+      </details>
       <footer>Master Plan Dashboard · ข้อมูลจาก Spreadsheet ต้นฉบับ</footer>
   </main>
   <script>
     let data = [{ "TaskID": "MP-001", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "Confirm Project Plan (ยืนยันโปรเจ็ค)", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV , IT, MDC-Staff", "วันที่เริ่ม": "2026-08-06", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": null, "อัปเดตล่าสุด": null }, { "TaskID": "MP-002", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "รวบรวมและสรุปความต้องการของผู้ใช้งาน", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV , IT, MDC-Staff", "วันที่เริ่ม": "2026-08-07", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": null, "อัปเดตล่าสุด": null }, { "TaskID": "MP-003", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "Registration", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV , MDC-Staff", "วันที่เริ่ม": "2026-08-17", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": null, "อัปเดตล่าสุด": null }, { "TaskID": "MP-004", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "Registration ALL Clinic", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV, MDC-Staff", "วันที่เริ่ม": "2026-10-08", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": null, "อัปเดตล่าสุด": null }, { "TaskID": "MP-005", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "ระบบงานตารางออกตรวจแพทย์และระบบนัดหมาย", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV, CALL Center, IT, MDC-Staff", "วันที่เริ่ม": "2026-10-01", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": "ปรับโครงสร้างตารางออกตรวจแพทย์", "อัปเดตล่าสุด": null }, { "TaskID": "MP-006", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "Kiosk Registration", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV , IT, MDC-Staff", "วันที่เริ่ม": "2026-11-30", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": "เริ่มใช้ 1 ตู้ในวันที่ 30/11/2026  แต่หยุดใช้ก่อน มีการปรับเรื่อง Hold Request เริ่มต่อ 3/12/2026", "อัปเดตล่าสุด": null }, { "TaskID": "MP-007", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "OPD Nurse (Med 1)", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV , MDC-Staff", "วันที่เริ่ม": "2026-12-02", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": "เริ่มตรวจสอบรายละเอียดการใช้งาน 1/12/2026 เพื่อเตรียมความพร้อมในการใช้ที่ MED 1", "อัปเดตล่าสุด": null }, { "TaskID": "MP-008", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "OPD Nurse Clinc อื่น ๆ", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV, MDC-Staff", "วันที่เริ่ม": null, "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": "รอ MED 1 เรียบจะขยายไปยัง Clinic อื่นๆ", "อัปเดตล่าสุด": null }, { "TaskID": "MP-009", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "Queue System", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV, IT, MDC-Staff", "วันที่เริ่ม": "2026-12-10", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": "นัดคุยสรุป Concept และ Confirm เรื่องหน้าจอการแสดงคิวรับบริการ ประมาณ วันที่ 11/12/2026 ", "อัปเดตล่าสุด": null }, { "TaskID": "MP-010", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "OPD Cashier", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV, IT, Cashier", "วันที่เริ่ม": "2027-01-01", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": "นัดตรวจสอบระบบการแสดงข้อมูล รวมถึงเงื่อนไขที่ใช้งาน ประมาณ ต้นเดือนมกราคม 2027 (วางรูปแบบการลงระบบการเงินทั้งระบบ (API:EDC) ทุกจุดบริการ เพื่อเลี่ยงปัญหาการชนกันของเอกสารใบเสร็จรับเงิน จาก SSB / DEV )", "อัปเดตล่าสุด": null }, { "TaskID": "MP-011", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "Pharmacy Room", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV. IT, Pharmacist", "วันที่เริ่ม": "2026-12-01", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": "วางแผนนัดทีมเภสัชกร ตรวจสอบข้อมูล รวมทั้งการกำหนดข้อมูลเพิ่มเติมในระบบ DEV  ประมาณกลางเดือน ธันวาคม 2027", "อัปเดตล่าสุด": null }, { "TaskID": "MP-012", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "OPD Doctor Room", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV, IT, MDC-Staff", "วันที่เริ่ม": "2027-01-01", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": "วางแผนนัดคุยสรุป Medical Records และ ตรวจสอบระบบการใช้งาน ประมาณ กลางเดือน มกราคม 2027", "อัปเดตล่าสุด": null }, { "TaskID": "MP-013", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "Lab", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV, IT, LAB, Roche", "วันที่เริ่ม": "2027-02-01", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": "วางแผนช่วงเดือน กุมภาพันธ์ 2027", "อัปเดตล่าสุด": null }, { "TaskID": "MP-014", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "X-Ray", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV, IT, X-ray, PACs", "วันที่เริ่ม": "2027-02-01", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": "วางแผนช่วงเดือน กุมภาพันธ์ 2027", "อัปเดตล่าสุด": null }, { "TaskID": "MP-015", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "กายภาพ", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV, IT, MDC-Staff", "วันที่เริ่ม": "2027-03-01", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": "วางแผนช่วงเดือน มีนาคม 2027", "อัปเดตล่าสุด": null }, { "TaskID": "MP-016", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "ทันตกรรม", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV, IT, MDC-Staff", "วันที่เริ่ม": "2027-03-01", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": "วางแผนช่วงเดือน มีนาคม 2027", "อัปเดตล่าสุด": null }, { "TaskID": "MP-017", "หมวดงาน": "Project Plan", "ระบบ/โครงการ": "MDC", "ขั้นตอนการทำงาน": "ตรวจสุขภาพ", "รายละเอียด": null, "ผู้รับผิดชอบ": "DEV, IT, MDC-Staff", "วันที่เริ่ม": "2027-04-01", "วันที่สิ้นสุด": null, "สถานะ": null, "% ความคืบหน้า": null, "ความสำคัญ": null, "หมายเหตุ": "วางแผนช่วงเดือน เมษายน 2027", "อัปเดตล่าสุด": null }];
+    let timelineZoom = "month";
     const $ = id => document.getElementById(id);
     function updateSyncIndicator(message, state) {
       const dot = $("syncDot"), text = $("syncText");
       if (text) text.textContent = message;
-      if (dot) dot.style.background = state === "done" ? "#18a56b" : state === "loading" ? "#547fca" : "#d94b55";
+      if (dot) dot.style.background = state === "done" ? "#1f4f99" : state === "loading" ? "#557db8" : "#c92f3a";
     }
     const fmt = d => { if (!d) return "—"; let x = new Date(d + "T00:00:00"); return x.toLocaleDateString("th-TH", { day: "2-digit", month: "short", year: "numeric" }) };
 
@@ -539,27 +625,53 @@
         };
       }).filter(x => x.TaskID || x["ขั้นตอนการทำงาน"]);
     }
-    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQjf_cuqOmHAcCv3_tBbBS-KQsuOgHWexgxJVX6BI8VWLNiO625eGt14a4jGjHp7g/pub?gid=1876814560&single=true&output=csv";
+    const SHEET_CSV_URLS = [
+      "https://docs.google.com/spreadsheets/d/e/2PACX-1vQjf_cuqOmHAcCv3_tBbBS-KQsuOgHWexgxJVX6BI8VWLNiO625eGt14a4jGjHp7g/pub?gid=1876814560&single=true&output=csv",
+      "https://docs.google.com/spreadsheets/d/e/2PACX-1vQjf_cuqOmHAcCv3_tBbBS-KQsuOgHWexgxJVX6BI8VWLNiO625eGt14a4jGjHp7g/gviz/tq?gid=1876814560&tqx=out:csv"
+    ];
     async function loadSheet() {
       const status = $("syncStatus"), btn = $("refreshBtn");
       status.textContent = "กำลังโหลด Google Sheets…"; status.className = "pill progress"; btn.disabled = true;
       updateSyncIndicator("กำลังโหลด Google Sheets…", "loading");
       try {
-        const url = SHEET_CSV_URL + (SHEET_CSV_URL.includes("?") ? "&" : "?") + "_=" + Date.now();
-        const response = await fetch(url, { cache: "no-store" });
-        if (!response.ok) throw new Error("HTTP " + response.status);
-        const csv = await response.text();
-        if (!csv || csv.trim().startsWith("<")) throw new Error("Google Sheets ไม่ได้ส่ง CSV กลับมา");
-        const latest = rowsToTasks(csv); if (!latest.length) throw new Error("ไม่พบแถวข้อมูล Master Plan");
+        let latest = [];
+        let lastError = null;
+        for (const sheetUrl of SHEET_CSV_URLS) {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 15000);
+          try {
+            const separator = sheetUrl.includes("?") ? "&" : "?";
+            const response = await fetch(sheetUrl + separator + "_=" + Date.now(), {
+              cache: "no-store",
+              mode: "cors",
+              signal: controller.signal
+            });
+            if (!response.ok) throw new Error("HTTP " + response.status);
+            const csv = await response.text();
+            if (!csv || csv.trim().startsWith("<")) throw new Error("Google Sheets ไม่ได้ส่ง CSV กลับมา");
+            latest = rowsToTasks(csv);
+            if (!latest.length) throw new Error("ไม่พบแถวข้อมูล Master Plan");
+            break;
+          } catch (err) {
+            lastError = err;
+          } finally {
+            clearTimeout(timeoutId);
+          }
+        }
+        if (!latest.length) throw lastError || new Error("ไม่สามารถเชื่อมต่อ Google Sheets");
         data = latest; render();
         status.textContent = "เชื่อม Google Sheets แล้ว · " + new Date().toLocaleTimeString("th-TH");
         status.className = "pill done";
         updateSyncIndicator("เชื่อม Google Sheets แล้ว · " + latest.length + " รายการ", "done");
       } catch (err) {
+        const detail = err && err.name === "AbortError"
+          ? "หมดเวลาการเชื่อมต่อ"
+          : (err && err.message ? err.message : "ไม่สามารถเชื่อมต่อ");
         status.textContent = "โหลดชีตไม่สำเร็จ · แสดงข้อมูลสำรอง";
+        status.title = detail;
         status.className = "pill pending";
-        updateSyncIndicator("โหลดชีตไม่สำเร็จ · แสดงข้อมูลสำรอง", "error");
-        console.warn("Google Sheets load error:", err);
+        updateSyncIndicator("โหลดชีตไม่สำเร็จ · " + detail, "error");
+        console.warn("Google Sheets load error:", detail, err);
       } finally { btn.disabled = false; }
     }
 
@@ -567,22 +679,60 @@
     function render() {
       let list = filtered(); $("total").textContent = list.length; $("scheduled").textContent = list.filter(x => x["วันที่เริ่ม"]).length; $("active").textContent = list.filter(x => x["สถานะ"] === "กำลังดำเนินการ").length; $("noend").textContent = list.filter(x => !x["วันที่สิ้นสุด"]).length; $("countLabel").textContent = `ทั้งหมด ${list.length} รายการ`;
       $("rows").innerHTML = list.map(x => `<tr><td>${x.TaskID || "—"}</td><td>${x["ระบบ/โครงการ"] || "—"}</td><td class="task">${x["ขั้นตอนการทำงาน"] || "—"}</td><td>${x["ผู้รับผิดชอบ"] || "—"}</td><td>${fmt(x["วันที่เริ่ม"])}</td><td>${fmt(x["วันที่สิ้นสุด"])}</td><td><span class="pill">${x["สถานะ"] || "ยังไม่ระบุ"}</span></td><td class="note">${x["หมายเหตุ"] || "—"}</td></tr>`).join("");
-      let dated = list.filter(x => x["วันที่เริ่ม"]); let min = dated.length ? Math.min(...dated.map(x => new Date(x["วันที่เริ่ม"]).getTime())) : new Date("2026-01-01").getTime(); let max = dated.length ? Math.max(...dated.map(x => new Date(x["วันที่สิ้นสุด"] || x["วันที่เริ่ม"]).getTime())) : new Date("2027-12-31").getTime(); let start = new Date(min); start.setMonth(0); start.setDate(1); let end = new Date(max); end.setMonth(11); end.setDate(31); let span = end - start || 1;
+      let dated = list.filter(x => x["วันที่เริ่ม"]);
+      let min = dated.length ? Math.min(...dated.map(x => new Date(x["วันที่เริ่ม"]).getTime())) : new Date("2026-01-01").getTime();
+      let max = dated.length ? Math.max(...dated.map(x => new Date(x["วันที่สิ้นสุด"] || x["วันที่เริ่ม"]).getTime())) : new Date("2027-12-31").getTime();
+      let firstYear = new Date(min).getFullYear(), lastYear = new Date(max).getFullYear();
+      let start = new Date(firstYear, 0, 1), end = new Date(lastYear + 1, 0, 1);
+      if (timelineZoom === "week") {
+        start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+        end.setDate(end.getDate() + ((8 - end.getDay()) % 7));
+      }
+      let span = end - start || 1;
       let months = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
-      let yearStart = start.getFullYear(), yearEnd = end.getFullYear(); let monthHeads = []; for (let y = yearStart; y <= yearEnd; y++)months.forEach(m => monthHeads.push(m + " " + y));
-      $("rangeLabel").textContent = `${yearStart}–${yearEnd}`;
-      $("gantt").innerHTML = `<div class="gantt"><div class="gantt-head"><div>ขั้นตอนการทำงาน</div><div class="months" style="grid-template-columns:repeat(${monthHeads.length},1fr)">${monthHeads.map(m => `<span>${m}</span>`).join("")}</div></div>${dated.map(x => { let a = new Date(x["วันที่เริ่ม"]), b = new Date(x["วันที่สิ้นสุด"] || x["วันที่เริ่ม"]); let left = Math.max(0, (a - start) / span * 100), width = Math.max(.7, (b - a) / span * 100); return `<div class="gantt-row"><div class="glabel" title="${x["ขั้นตอนการทำงาน"]}">${x.TaskID} · ${x["ขั้นตอนการทำงาน"]}</div><div class="track"><div class="bar" title="${fmt(x["วันที่เริ่ม"])} – ${fmt(x["วันที่สิ้นสุด"])}" style="left:${left}%;width:${Math.min(width, 100 - left)}%"></div></div></div>` }).join("")}</div>${dated.length ? "" : '<div class="empty">ไม่มีรายการที่มีวันที่เริ่ม</div>'}`;
+      let units = [];
+      if (timelineZoom === "year") {
+        for (let year = firstYear; year <= lastYear; year++) units.push({ label: year, title: String(year) });
+      } else if (timelineZoom === "week") {
+        for (let weekStart = new Date(start); weekStart < end; weekStart.setDate(weekStart.getDate() + 7)) {
+          let weekEnd = new Date(weekStart);
+          weekEnd.setDate(weekEnd.getDate() + 6);
+          if (weekEnd >= end) weekEnd.setDate(end.getDate() - 1);
+          let label = `${weekStart.toLocaleDateString("th-TH", { day: "2-digit" })}–${weekEnd.toLocaleDateString("th-TH", { day: "2-digit", month: "short" })}`;
+          let weekRange = `${weekStart.toLocaleDateString("th-TH", { day: "2-digit", month: "short", year: "numeric" })} – ${weekEnd.toLocaleDateString("th-TH", { day: "2-digit", month: "short", year: "numeric" })}`;
+          units.push({ label, title: weekRange });
+        }
+      } else {
+        for (let year = firstYear; year <= lastYear; year++) {
+          months.forEach((month, index) => units.push({ label: `${month} ${year}`, title: `${month} ${year}`, date: new Date(year, index, 1) }));
+        }
+      }
+      let unitWidth = timelineZoom === "week" ? 70 : timelineZoom === "year" ? 150 : 42;
+      let ganttWidth = Math.max(950, 316 + units.length * unitWidth);
+      $("rangeLabel").textContent = `${firstYear}–${lastYear}`;
+      document.querySelectorAll(".zoom-btn").forEach(button => {
+        let selected = button.dataset.zoom === timelineZoom;
+        button.classList.toggle("active", selected);
+        button.setAttribute("aria-pressed", selected);
+      });
+      $("gantt").innerHTML = `<div class="gantt" style="min-width:${ganttWidth}px"><div class="gantt-head"><div>ขั้นตอนการทำงาน</div><div class="months" style="grid-template-columns:repeat(${units.length},minmax(${unitWidth}px,1fr))">${units.map(unit => `<span title="${unit.title}">${unit.label}</span>`).join("")}</div></div>${dated.map(x => { let a = new Date(x["วันที่เริ่ม"]), b = new Date(x["วันที่สิ้นสุด"] || x["วันที่เริ่ม"]); let left = Math.max(0, (a - start) / span * 100), width = Math.max(.7, (b - a) / span * 100), barWidth = Math.min(width, 100 - left); let dateRange = `${fmt(x["วันที่เริ่ม"])} – ${x["วันที่สิ้นสุด"] ? fmt(x["วันที่สิ้นสุด"]) : "ไม่ระบุ"}`; return `<div class="gantt-row"><div class="glabel" title="${x["ขั้นตอนการทำงาน"]}">${x.TaskID} · ${x["ขั้นตอนการทำงาน"]}</div><div class="track" style="background:repeating-linear-gradient(to right,#f4f7fc 0,#f4f7fc calc(${unitWidth}px - 1px),#dfe7f2 calc(${unitWidth}px - 1px),#dfe7f2 ${unitWidth}px)"><div class="bar" title="${dateRange}" style="left:${left}%;width:${barWidth}%"></div><span class="bar-date" style="left:${left + barWidth}%">${dateRange}</span></div></div>` }).join("")}</div>${dated.length ? "" : '<div class="empty">ไม่มีรายการที่มีวันที่เริ่ม</div>'}`;
     }
     $("refreshBtn").addEventListener("click", loadSheet);
+    document.querySelectorAll(".zoom-btn").forEach(button => {
+      button.addEventListener("click", () => {
+        timelineZoom = button.dataset.zoom;
+        render();
+      });
+    });
     render(); loadSheet(); setInterval(loadSheet, 5 * 60 * 1000);
   </script>
   <div id="sheetSyncStatus"
-    style="position:fixed;bottom:16px;right:16px;z-index:9999;background:#fff;border:1px solid #dbe3ef;border-radius:12px;padding:10px 14px;font:13px Kanit,sans-serif;color:#30415c;box-shadow:0 8px 24px #1a2b4518">
+    style="position:fixed;bottom:16px;right:16px;z-index:9999;background:#fff;border:1px solid #dbe3ef;border-radius:12px;padding:10px 14px;font:14px Kanit,sans-serif;color:#30415c;box-shadow:0 8px 24px #12366f18">
     <span id="syncDot"
-      style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#d94b55;margin-right:7px"></span>
+      style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#c92f3a;margin-right:7px"></span>
     <span id="syncText">กำลังเชื่อมต่อ Google Sheets…</span>
     <button id="syncRefresh"
-      style="margin-left:10px;border:0;background:#2456a6;color:white;border-radius:7px;padding:5px 9px;cursor:pointer">รีเฟรช</button>
+      style="margin-left:10px;border:0;background:#1f4f99;color:white;border-radius:7px;padding:5px 9px;cursor:pointer">รีเฟรช</button>
   </div>
   <script>document.getElementById('syncRefresh').addEventListener('click', loadSheet);</script>
 </body>
