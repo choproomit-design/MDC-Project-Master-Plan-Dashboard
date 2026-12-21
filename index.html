@@ -282,7 +282,8 @@
 
     .task {
       font-weight: 500;
-      color: #173d78
+      color: #173d78;
+      white-space: pre-wrap
     }
 
     .note {
@@ -677,6 +678,11 @@
     function filtered() { return data; }
     function clean(v) { return (v ?? "").toString().trim(); }
     function escapeHtml(value) { return value.replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]); }
+    function formatWorkStep(value) {
+      const text = clean(value).replace(/\r\n?/g, "\n");
+      if (!text) return "—";
+      return escapeHtml(text).replace(/\*\*([\s\S]+?)\*\*/g, "<strong>$1</strong>");
+    }
     function parseDate(v) {
       if (!v) return "";
       if (v instanceof Date && !isNaN(v)) return v.toISOString().slice(0, 10);
@@ -820,7 +826,10 @@
 
     function render() {
       let list = filtered(); $("total").textContent = list.length; $("scheduled").textContent = list.filter(x => x["วันที่เริ่ม"]).length; $("active").textContent = list.filter(x => x["สถานะ"] === "กำลังดำเนินการ").length; $("noend").textContent = list.filter(x => !x["วันที่สิ้นสุด"]).length; $("countLabel").textContent = `ทั้งหมด ${list.length} รายการ`;
-      $("rows").innerHTML = list.map(x => `<tr><td>${x.TaskID || "—"}</td><td>${x["ระบบ/โครงการ"] || "—"}</td><td class="task">${x["ขั้นตอนการทำงาน"] || "—"}</td><td>${x["ผู้รับผิดชอบ"] || "—"}</td><td>${fmt(x["วันที่เริ่ม"])}</td><td>${fmt(x["วันที่สิ้นสุด"])}</td><td><span class="pill">${x["สถานะ"] || "ยังไม่ระบุ"}</span></td><td class="note">${x["หมายเหตุ"] || "—"}</td></tr>`).join("");
+      $("rows").innerHTML = list.map(x => {
+        const workStep = formatWorkStep(x["ขั้นตอนการทำงาน"]);
+        return `<tr><td>${x.TaskID || "—"}</td><td>${x["ระบบ/โครงการ"] || "—"}</td><td class="task">${workStep}</td><td>${x["ผู้รับผิดชอบ"] || "—"}</td><td>${fmt(x["วันที่เริ่ม"])}</td><td>${fmt(x["วันที่สิ้นสุด"])}</td><td><span class="pill">${x["สถานะ"] || "ยังไม่ระบุ"}</span></td><td class="note">${x["หมายเหตุ"] || "—"}</td></tr>`;
+      }).join("");
       const dayMs = 86400000;
       const toUtcDay = value => {
         const match = clean(value).match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -903,7 +912,7 @@
     <span id="syncText">กำลังเชื่อมต่อ Google Sheets…</span>
     <button id="syncRefresh"
       style="margin-left:10px;border:0;background:#1f4f99;color:white;border-radius:7px;padding:5px 9px;cursor:pointer">รีเฟรช</button>
-    <details class="sheet-settings">
+    <details class="sheet-settings" id="sheetSettings">
       <summary>ตั้งค่าชีต</summary>
       <form id="sheetUrlForm">
         <label for="sheetUrlInput">ลิงก์ Google Sheets</label>
@@ -956,13 +965,14 @@
       const loaded = await loadSheet();
       if (loaded) {
         setSheetConfigMessage(saved ? "บันทึกลิงก์และโหลดข้อมูลสำเร็จ" : "โหลดข้อมูลสำเร็จ แต่บันทึกลิงก์ถาวรไม่ได้", saved ? "success" : "error");
+        document.getElementById("sheetSettings").open = false;
       } else {
         setSheetConfigMessage(saved ? "บันทึกลิงก์แล้ว แต่โหลดชีตไม่สำเร็จ ตรวจสอบลิงก์และสิทธิ์การอ่าน" : "โหลดชีตไม่สำเร็จ และบันทึกลิงก์ถาวรไม่ได้", "error");
       }
       sheetSubmitButton.disabled = false;
     });
     loadSheet();
-    setInterval(loadSheet, 5 * 60 * 1000);
+    setInterval(loadSheet, 60 * 1000);
   </script>
 </body>
 
