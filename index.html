@@ -268,6 +268,14 @@
       white-space: nowrap
     }
 
+    .task-drawer th:first-child,
+    .task-drawer td:first-child {
+      width: 1%;
+      padding-right: 12px;
+      padding-left: 12px;
+      white-space: nowrap
+    }
+
     tr:hover td {
       background: #f9fbff
     }
@@ -863,7 +871,21 @@
       });
       const axisTemplate = `repeat(${axisItems.length}, minmax(${unitWidth}px, 1fr))`;
       const axis = axisItems.map(item => `<span title="${item.title}">${item.label}</span>`).join("");
-      $("gantt").innerHTML = `<div class="gantt" style="min-width:${ganttWidth}px"><div class="gantt-head"><div>ขั้นตอนการทำงาน</div><div class="axis" style="grid-template-columns:${axisTemplate}">${axis}</div></div>${dated.map(x => { const durationDays = Math.max(1, (x.endMs - x.startMs) / dayMs + 1); const left = ((x.startMs - start) / dayMs) / spanDays * 100; const width = durationDays / spanDays * 100; const safeLeft = Math.max(0, Math.min(left, 100)); const safeWidth = Math.max(0, Math.min(width, 100 - safeLeft)); const dateRange = `${fmt(x["วันที่เริ่ม"])} – ${x["วันที่สิ้นสุด"] ? fmt(x["วันที่สิ้นสุด"]) : "ไม่ระบุ"}`;       const note = clean(x["หมายเหตุ"]); const noteLabel = note ? `<span class="bar-note"> · ${escapeHtml(note)}</span>` : ""; const background = `repeating-linear-gradient(to right,#f4f7fc 0,#f4f7fc ${unitWidth - 1}px,#dfe7f2 ${unitWidth - 1}px,#dfe7f2 ${unitWidth}px)`; return `<div class="gantt-row"><div class="glabel" title="${x["ขั้นตอนการทำงาน"]}">${x.TaskID} · ${x["ขั้นตอนการทำงาน"]}</div><div class="track" style="background:${background}"><div class="bar" title="${dateRange}" style="left:${safeLeft}%;width:${safeWidth}%"></div><span class="bar-date" style="left:${safeLeft + safeWidth}%">${dateRange}${noteLabel}</span></div></div>` }).join("")}</div>${dated.length ? "" : '<div class="empty">ไม่มีรายการที่มีวันที่เริ่ม</div>'}`;
+      const ganttRows = dated.map(x => {
+        const durationDays = Math.max(1, (x.endMs - x.startMs) / dayMs + 1);
+        const left = ((x.startMs - start) / dayMs) / spanDays * 100;
+        const width = durationDays / spanDays * 100;
+        const safeLeft = Math.max(0, Math.min(left, 100));
+        const safeWidth = Math.max(0, Math.min(width, 100 - safeLeft));
+        const dateRange = `${fmt(x["วันที่เริ่ม"])} – ${x["วันที่สิ้นสุด"] ? fmt(x["วันที่สิ้นสุด"]) : "ไม่ระบุ"}`;
+        const note = clean(x["หมายเหตุ"]);
+        const noteLabel = note ? `<span class="bar-note"> · ${escapeHtml(note)}</span>` : "";
+        const system = escapeHtml(clean(x["ระบบ/โครงการ"]) || "—");
+        const taskId = escapeHtml(clean(x.TaskID) || "—");
+        const background = `repeating-linear-gradient(to right,#f4f7fc 0,#f4f7fc ${unitWidth - 1}px,#dfe7f2 ${unitWidth - 1}px,#dfe7f2 ${unitWidth}px)`;
+        return `<div class="gantt-row"><div class="glabel" title="${system}">${taskId} · ${system}</div><div class="track" style="background:${background}"><div class="bar" title="${dateRange}" style="left:${safeLeft}%;width:${safeWidth}%"></div><span class="bar-date" style="left:${safeLeft + safeWidth}%">${dateRange}${noteLabel}</span></div></div>`;
+      }).join("");
+      $("gantt").innerHTML = `<div class="gantt" style="min-width:${ganttWidth}px"><div class="gantt-head"><div>ระบบ</div><div class="axis" style="grid-template-columns:${axisTemplate}">${axis}</div></div>${ganttRows}</div>${dated.length ? "" : '<div class="empty">ไม่มีรายการที่มีวันที่เริ่ม</div>'}`;
     }
     $("refreshBtn").addEventListener("click", loadSheet);
     document.querySelectorAll(".zoom-btn").forEach(button => {
