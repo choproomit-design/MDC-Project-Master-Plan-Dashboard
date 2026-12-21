@@ -678,7 +678,7 @@
 
     .timeline-step-task {
       display: -webkit-box;
-      min-height: 62px;
+      min-height: 54px;
       max-width: 185px;
       overflow: hidden;
       color: #17243a;
@@ -687,7 +687,20 @@
       line-height: 1.35;
       overflow-wrap: anywhere;
       -webkit-box-orient: vertical;
-      -webkit-line-clamp: 3
+      -webkit-line-clamp: 2
+    }
+
+    .timeline-step-description {
+      display: -webkit-box;
+      min-height: 34px;
+      max-width: 185px;
+      overflow: hidden;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2
     }
 
     .timeline-step-id {
@@ -1355,6 +1368,8 @@
         let end = parseDate(task["วันที่สิ้นสุด"]);
         if (start && end && end < start) end = start;
         const status = clean(task["สถานะ"]) || "ยังไม่ระบุ";
+        const project = clean(task["ระบบ/โครงการ"]);
+        const workStep = clean(task["ขั้นตอนการทำงาน"]);
         return {
           index,
           start,
@@ -1362,7 +1377,8 @@
           status,
           statusClass: statusClassFor(status),
           taskId: clean(task.TaskID) || "—",
-          name: clean(task["ขั้นตอนการทำงาน"] || task["ระบบ/โครงการ"]) || "—"
+          name: project || workStep || "—",
+          description: project && workStep !== project ? workStep : ""
         };
       }).sort((left, right) => (left.start || left.end || "9999-12-31").localeCompare(right.start || right.end || "9999-12-31") || left.index - right.index);
       const rangeDates = data.flatMap(task => [parseDate(task["วันที่เริ่ม"]), parseDate(task["วันที่สิ้นสุด"])])
@@ -1411,6 +1427,13 @@
         name.textContent = item.name;
         name.title = item.name;
         step.append(name);
+
+        const description = document.createElement("span");
+        description.className = "timeline-step-description";
+        description.textContent = item.description;
+        if (item.description) description.title = item.description;
+        else description.setAttribute("aria-hidden", "true");
+        step.append(description);
 
         const taskId = document.createElement("small");
         taskId.className = "timeline-step-id";
