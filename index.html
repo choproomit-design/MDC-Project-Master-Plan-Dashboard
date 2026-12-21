@@ -316,6 +316,36 @@
       color: #b72934
     }
 
+    .pill.task-status.status-done {
+      background: #e8f5e9;
+      color: #26743b
+    }
+
+    .pill.task-status.status-progress {
+      background: #e8effa;
+      color: #1f4f99
+    }
+
+    .pill.task-status.status-pending {
+      background: #fff2dc;
+      color: #9a6500
+    }
+
+    .pill.task-status.status-paused {
+      background: #fff8e1;
+      color: #8a6d00
+    }
+
+    .pill.task-status.status-blocked {
+      background: #fdebec;
+      color: #b72934
+    }
+
+    .pill.task-status.status-other {
+      background: #edf1f7;
+      color: #5d6d83
+    }
+
     .timeline {
       padding: 18px 20px;
       overflow: auto
@@ -683,6 +713,15 @@
       if (!text) return "—";
       return escapeHtml(text).replace(/\*\*([\s\S]+?)\*\*/g, "<strong>$1</strong>");
     }
+    function statusClassFor(value) {
+      const status = clean(value).toLocaleLowerCase();
+      if (/(เสร็จแล้ว|เสร็จสิ้น|เสร็จสมบูรณ์|completed|complete|done)/.test(status)) return "status-done";
+      if (/(กำลังดำเนินการ|กำลังทำ|in progress|ongoing|progress)/.test(status)) return "status-progress";
+      if (/(พักงาน|paused|on hold)/.test(status)) return "status-paused";
+      if (/(ยกเลิก|ติดปัญหา|blocked|cancelled|canceled|paused|หยุด)/.test(status)) return "status-blocked";
+      if (/(รอ|ยังไม่เริ่ม|pending|not started|to do)/.test(status)) return "status-pending";
+      return "status-other";
+    }
     function parseDate(v) {
       if (!v) return "";
       if (v instanceof Date && !isNaN(v)) return v.toISOString().slice(0, 10);
@@ -828,7 +867,9 @@
       let list = filtered(); $("total").textContent = list.length; $("scheduled").textContent = list.filter(x => x["วันที่เริ่ม"]).length; $("active").textContent = list.filter(x => x["สถานะ"] === "กำลังดำเนินการ").length; $("noend").textContent = list.filter(x => !x["วันที่สิ้นสุด"]).length; $("countLabel").textContent = `ทั้งหมด ${list.length} รายการ`;
       $("rows").innerHTML = list.map(x => {
         const workStep = formatWorkStep(x["ขั้นตอนการทำงาน"]);
-        return `<tr><td>${x.TaskID || "—"}</td><td>${x["ระบบ/โครงการ"] || "—"}</td><td class="task">${workStep}</td><td>${x["ผู้รับผิดชอบ"] || "—"}</td><td>${fmt(x["วันที่เริ่ม"])}</td><td>${fmt(x["วันที่สิ้นสุด"])}</td><td><span class="pill">${x["สถานะ"] || "ยังไม่ระบุ"}</span></td><td class="note">${x["หมายเหตุ"] || "—"}</td></tr>`;
+        const taskStatus = clean(x["สถานะ"]) || "ยังไม่ระบุ";
+        const statusClass = statusClassFor(taskStatus);
+        return `<tr><td>${x.TaskID || "—"}</td><td>${x["ระบบ/โครงการ"] || "—"}</td><td class="task">${workStep}</td><td>${x["ผู้รับผิดชอบ"] || "—"}</td><td>${fmt(x["วันที่เริ่ม"])}</td><td>${fmt(x["วันที่สิ้นสุด"])}</td><td><span class="pill task-status ${statusClass}">${escapeHtml(taskStatus)}</span></td><td class="note">${x["หมายเหตุ"] || "—"}</td></tr>`;
       }).join("");
       const dayMs = 86400000;
       const toUtcDay = value => {
