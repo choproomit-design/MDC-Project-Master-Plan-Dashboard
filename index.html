@@ -1329,7 +1329,7 @@
     }
     function canAutoplayTimeline() {
       return projectTimelineDialog.open && !timelineAutoplayPaused && !timelinePointerInside
-        && !timelineFocusInside && Number(projectTimelineSteps.dataset.cycleWidth) > projectTimelineScroll.clientWidth;
+        && !timelineFocusInside && projectTimelineScroll.scrollWidth > projectTimelineScroll.clientWidth;
     }
     function stopTimelineAutoplay() {
       if (timelineAnimationFrame) cancelAnimationFrame(timelineAnimationFrame);
@@ -1346,9 +1346,9 @@
       }
       if (timelineLastFrameTime) {
         const elapsed = timestamp - timelineLastFrameTime;
-        const cycleWidth = Number(projectTimelineSteps.dataset.cycleWidth);
+        const maxScroll = projectTimelineScroll.scrollWidth - projectTimelineScroll.clientWidth;
         timelineScrollPosition += elapsed * 0.035;
-        if (timelineScrollPosition >= cycleWidth) timelineScrollPosition %= cycleWidth;
+        if (timelineScrollPosition >= maxScroll) timelineScrollPosition %= maxScroll;
         projectTimelineScroll.scrollLeft = timelineScrollPosition;
       }
       timelineLastFrameTime = timestamp;
@@ -1394,7 +1394,6 @@
       }
 
       projectTimelineSteps.replaceChildren();
-      projectTimelineSteps.dataset.cycleWidth = "0";
       projectTimelineEmpty.hidden = tasks.length > 0;
       projectTimelineScroll.hidden = tasks.length === 0;
       tasks.forEach(item => {
@@ -1446,17 +1445,9 @@
         step.append(status);
         projectTimelineSteps.append(step);
       });
-      const cycleWidth = projectTimelineSteps.scrollWidth;
-      if (tasks.length > 1 && cycleWidth > projectTimelineScroll.clientWidth) {
-        [...projectTimelineSteps.children].forEach(step => {
-          const clone = step.cloneNode(true);
-          clone.setAttribute("aria-hidden", "true");
-          projectTimelineSteps.append(clone);
-        });
-        projectTimelineSteps.dataset.cycleWidth = String(cycleWidth);
-      }
+      const maxScroll = projectTimelineScroll.scrollWidth - projectTimelineScroll.clientWidth;
       projectTimelineScroll.scrollLeft = 0;
-      projectTimelineAutoplayButton.disabled = Number(projectTimelineSteps.dataset.cycleWidth) <= projectTimelineScroll.clientWidth;
+      projectTimelineAutoplayButton.disabled = maxScroll <= 0;
     }
     document.getElementById("projectTimelineBtn").addEventListener("click", () => {
       projectTimelineDialog.showModal();
