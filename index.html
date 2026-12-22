@@ -76,6 +76,9 @@
     .brand {
       position: relative;
       z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       font-size: 11px;
       letter-spacing: 1.3px;
       background: #ffffff17;
@@ -83,6 +86,57 @@
       padding: 7px 10px;
       border-radius: 12px;
       backdrop-filter: blur(8px)
+    }
+
+    .live-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 6px;
+      border: 1px solid #ffffff38;
+      border-radius: 999px;
+      background: #12366f70;
+      color: #fff3cb;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .7px
+    }
+
+    .live-indicator-dot {
+      width: 7px;
+      height: 7px;
+      flex: 0 0 7px;
+      border-radius: 50%;
+      background: #ffd166
+    }
+
+    .live-indicator.live {
+      color: #d9ffe6
+    }
+
+    .live-indicator.live .live-indicator-dot {
+      background: #62e58c;
+      animation: livePulse 1.6s ease-out infinite
+    }
+
+    .live-indicator.offline {
+      color: #ffd7da
+    }
+
+    .live-indicator.offline .live-indicator-dot {
+      background: #ff6570
+    }
+
+    @keyframes livePulse {
+      0% { box-shadow: 0 0 0 0 #62e58c90 }
+      70% { box-shadow: 0 0 0 5px #62e58c00 }
+      100% { box-shadow: 0 0 0 0 #62e58c00 }
+    }
+
+    @media(prefers-reduced-motion: reduce) {
+      .live-indicator.live .live-indicator-dot {
+        animation: none
+      }
     }
 
     main {
@@ -749,7 +803,9 @@
     }
 
     .sheet-settings {
-      position: relative
+      position: relative;
+      z-index: 2;
+      margin-left: auto
     }
 
     .sheet-settings summary {
@@ -769,7 +825,8 @@
     .sheet-settings form {
       position: absolute;
       right: 0;
-      bottom: calc(100% + 10px);
+      top: calc(100% + 10px);
+      z-index: 3;
       display: grid;
       gap: 8px;
       width: min(440px, calc(100vw - 32px));
@@ -778,6 +835,12 @@
       border-radius: 12px;
       background: #fff;
       box-shadow: 0 8px 24px #12366f24
+    }
+
+    #timelinePanel {
+      position: relative;
+      z-index: 1;
+      overflow: visible
     }
 
     .sheet-settings label {
@@ -823,6 +886,10 @@
     }
 
     @media(max-width:900px) {
+      .sheet-settings form {
+        right: -17px
+      }
+
       header {
         padding: 16px;
         align-items: flex-start;
@@ -895,7 +962,13 @@
       <h1>MDC Project Master Plan</h1>
       <p>Dashboard ติดตามแผนงานและขั้นตอนการดำเนินโครงการ</p>
     </div>
-    <div class="brand">PROJECT TIMELINE · MDC</div>
+    <div class="brand">
+      <span id="liveIndicator" class="live-indicator syncing" title="กำลังเชื่อมต่อ Google Sheets" aria-label="กำลังเชื่อมต่อ Google Sheets">
+        <span class="live-indicator-dot" aria-hidden="true"></span>
+        <span id="liveIndicatorText">SYNC</span>
+      </span>
+      <span>PROJECT TIMELINE · MDC</span>
+    </div>
   </header>
   <main>
     <div><b style="font-size:21px;font-weight:600;color:#12366f">ภาพรวมโครงการ</b>
@@ -914,7 +987,7 @@
           <div class="num" id="noend">0</div>
         </div>
       </section>
-      <section class="panel">
+      <section class="panel" id="timelinePanel">
         <div class="content-head">
           <div>
             <h2>Project Timeline</h2>
@@ -931,6 +1004,16 @@
               id="refreshBtn" type="button" style="padding:7px 12px;font-size:14px">รีเฟรชข้อมูล</button>
             <button id="projectTimelineBtn" type="button"
               style="padding:7px 12px;font-size:14px;color:#12366f">เส้น Timeline</button>
+            <details class="sheet-settings" id="sheetSettings">
+              <summary>ตั้งค่าชีต</summary>
+              <form id="sheetUrlForm">
+                <label for="sheetUrlInput">ลิงก์ Google Sheets</label>
+                <input id="sheetUrlInput" type="url" required autocomplete="url" placeholder="https://docs.google.com/spreadsheets/d/...">
+                <small>วางลิงก์แท็บที่ต้องการ ชีตต้องเผยแพร่หรือแชร์ให้ทุกคนที่มีลิงก์ดูได้ ลิงก์จะบันทึกในเบราว์เซอร์นี้</small>
+                <div id="sheetConfigMessage" class="sheet-config-message" role="status" aria-live="polite"></div>
+                <button class="primary" type="submit">บันทึกลิงก์และโหลดข้อมูล</button>
+              </form>
+            </details>
           </div>
         </div>
         <div class="timeline" id="gantt"></div>
@@ -997,6 +1080,26 @@
       const dot = $("syncDot"), text = $("syncText");
       if (text) text.textContent = message;
       if (dot) dot.style.background = state === "done" ? "#1f4f99" : state === "loading" ? "#557db8" : "#c92f3a";
+      const liveIndicator = $("liveIndicator"), liveText = $("liveIndicatorText");
+      if (!liveIndicator || !liveText) return;
+      if (state === "done") {
+        liveIndicator.dataset.connected = "true";
+        liveIndicator.className = "live-indicator live";
+        liveText.textContent = "LIVE";
+        liveIndicator.title = "อ่านข้อมูลจาก Google Sheets · รีเฟรชอัตโนมัติทุก 60 วินาที";
+        liveIndicator.setAttribute("aria-label", "เชื่อมต่อ Google Sheets แล้ว อัปเดตอัตโนมัติทุก 60 วินาที");
+      } else if (state === "error") {
+        delete liveIndicator.dataset.connected;
+        liveIndicator.className = "live-indicator offline";
+        liveText.textContent = "OFFLINE";
+        liveIndicator.title = "อ่านข้อมูลจาก Google Sheets ไม่สำเร็จ";
+        liveIndicator.setAttribute("aria-label", "ไม่ได้เชื่อมต่อ Google Sheets");
+      } else if (liveIndicator.dataset.connected !== "true") {
+        liveIndicator.className = "live-indicator syncing";
+        liveText.textContent = "SYNC";
+        liveIndicator.title = "กำลังเชื่อมต่อ Google Sheets";
+        liveIndicator.setAttribute("aria-label", "กำลังเชื่อมต่อ Google Sheets");
+      }
     }
     const fmt = d => { if (!d) return "—"; let x = new Date(d + "T00:00:00"); return x.toLocaleDateString("th-TH", { day: "2-digit", month: "short", year: "numeric" }) };
 
@@ -1182,16 +1285,21 @@
         ...dated.map(x => x.startMs),
         ...dated.map(x => x.endMs)
       ];
-      const yearStart = timelineDates.length ? Math.min(...timelineDates.map(stamp => new Date(stamp).getUTCFullYear())) : 2026;
-      const yearEnd = timelineDates.length ? Math.max(...timelineDates.map(stamp => new Date(stamp).getUTCFullYear())) : 2027;
-      const start = Date.UTC(yearStart, 0, 1);
+      const yearStart = 2026;
+      const yearEnd = Math.max(yearStart, timelineDates.length ? Math.max(...timelineDates.map(stamp => new Date(stamp).getUTCFullYear())) : 2027);
+      const start = Date.UTC(yearStart, 6, 1);
       const endExclusive = Date.UTC(yearEnd + 1, 0, 1);
       const spanDays = (endExclusive - start) / dayMs;
       const months = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
       const axisItems = [];
       if (timelineZoom === "year") {
         for (let year = yearStart; year <= yearEnd; year++) {
-          axisItems.push({ start: Date.UTC(year, 0, 1), end: Date.UTC(year + 1, 0, 1), label: String(year), title: String(year) });
+          axisItems.push({
+            start: Math.max(start, Date.UTC(year, 0, 1)),
+            end: Math.min(endExclusive, Date.UTC(year + 1, 0, 1)),
+            label: String(year),
+            title: String(year)
+          });
         }
       } else if (timelineZoom === "week") {
         const totalWeeks = Math.ceil(spanDays / 7);
@@ -1206,7 +1314,10 @@
       } else {
         for (let year = yearStart; year <= yearEnd; year++) {
           months.forEach((month, index) => {
-            axisItems.push({ start: Date.UTC(year, index, 1), end: Date.UTC(year, index + 1, 1), label: `${month} ${year}`, title: `${month} ${year}` });
+            const monthStart = Date.UTC(year, index, 1);
+            if (monthStart >= start && monthStart < endExclusive) {
+              axisItems.push({ start: monthStart, end: Date.UTC(year, index + 1, 1), label: `${month} ${year}`, title: `${month} ${year}` });
+            }
           });
         }
       }
@@ -1218,8 +1329,15 @@
         button.classList.toggle("active", selected);
         button.setAttribute("aria-pressed", selected);
       });
-      const axisTemplate = `repeat(${axisItems.length}, minmax(${unitWidth}px, 1fr))`;
+      const axisTemplate = timelineZoom === "year"
+        ? axisItems.map(item => `${item.end - item.start}fr`).join(" ")
+        : `repeat(${axisItems.length}, minmax(${unitWidth}px, 1fr))`;
       const axis = axisItems.map(item => `<span title="${item.title}">${item.label}</span>`).join("");
+      const yearGridLines = axisItems.slice(1).map(item => {
+        const position = ((item.start - start) / spanDays) * 100;
+        return `linear-gradient(to right, transparent calc(${position}% - 1px), #dfe7f2 ${position}%, transparent calc(${position}% + 1px))`;
+      });
+      const yearBackground = `${yearGridLines.length ? yearGridLines.join(",") + ", " : ""}#f4f7fc`;
       const ganttRows = dated.map(x => {
         const durationDays = Math.max(1, (x.endMs - x.startMs) / dayMs + 1);
         const left = ((x.startMs - start) / dayMs) / spanDays * 100;
@@ -1231,7 +1349,7 @@
         const noteLabel = note ? `<span class="bar-note"> · ${escapeHtml(note)}</span>` : "";
         const system = escapeHtml(clean(x["ระบบ/โครงการ"]) || "—");
         const taskId = escapeHtml(clean(x.TaskID) || "—");
-        const background = `repeating-linear-gradient(to right,#f4f7fc 0,#f4f7fc ${unitWidth - 1}px,#dfe7f2 ${unitWidth - 1}px,#dfe7f2 ${unitWidth}px)`;
+        const background = timelineZoom === "year" ? yearBackground : `repeating-linear-gradient(to right,#f4f7fc 0,#f4f7fc ${unitWidth - 1}px,#dfe7f2 ${unitWidth - 1}px,#dfe7f2 ${unitWidth}px)`;
         return `<div class="gantt-row"><div class="glabel" title="${system}">${taskId} · ${system}</div><div class="track" style="background:${background}"><div class="bar" title="${dateRange}" style="left:${safeLeft}%;width:${safeWidth}%"></div><span class="bar-date" style="left:${safeLeft + safeWidth}%">${dateRange}${noteLabel}</span></div></div>`;
       }).join("");
       $("gantt").innerHTML = `<div class="gantt" style="min-width:${ganttWidth}px"><div class="gantt-head"><div>ระบบ</div><div class="axis" style="grid-template-columns:${axisTemplate}">${axis}</div></div>${ganttRows}</div>${dated.length ? "" : '<div class="empty">ไม่มีรายการที่มีวันที่เริ่ม</div>'}`;
@@ -1252,16 +1370,6 @@
     <span id="syncText">กำลังเชื่อมต่อ Google Sheets…</span>
     <button id="syncRefresh"
       style="margin-left:10px;border:0;background:#1f4f99;color:white;border-radius:7px;padding:5px 9px;cursor:pointer">รีเฟรช</button>
-    <details class="sheet-settings" id="sheetSettings">
-      <summary>ตั้งค่าชีต</summary>
-      <form id="sheetUrlForm">
-        <label for="sheetUrlInput">ลิงก์ Google Sheets</label>
-        <input id="sheetUrlInput" type="url" required autocomplete="url" placeholder="https://docs.google.com/spreadsheets/d/...">
-        <small>วางลิงก์แท็บที่ต้องการ ชีตต้องเผยแพร่หรือแชร์ให้ทุกคนที่มีลิงก์ดูได้ ลิงก์จะบันทึกในเบราว์เซอร์นี้</small>
-        <div id="sheetConfigMessage" class="sheet-config-message" role="status" aria-live="polite"></div>
-        <button class="primary" type="submit">บันทึกลิงก์และโหลดข้อมูล</button>
-      </form>
-    </details>
   </div>
   <script>
     const sheetUrlInput = document.getElementById("sheetUrlInput");
